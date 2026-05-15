@@ -122,6 +122,9 @@
     <Compile Include="Views\Window2BookRead.xaml.cs">
       <DependentUpon>Window2BookRead.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Window3SaveBook.xaml.cs">
+      <DependentUpon>Window3SaveBook.xaml</DependentUpon>
+    </Compile>
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -143,6 +146,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Window2BookRead.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Window3SaveBook.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
