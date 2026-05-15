@@ -106,6 +106,9 @@
     <Compile Include="Pages\Catalog\Page4Catalog.xaml.cs">
       <DependentUpon>Page4Catalog.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Pages\Catalog\Page9BookInfo.xaml.cs">
+      <DependentUpon>Page9BookInfo.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Pages\Lists\Page5ReadingBooks.xaml.cs">
       <DependentUpon>Page5ReadingBooks.xaml</DependentUpon>
     </Compile>
@@ -177,6 +180,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Pages\Catalog\Page4Catalog.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\Catalog\Page9BookInfo.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
