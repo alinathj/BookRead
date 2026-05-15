@@ -16,13 +16,13 @@ using System.Windows.Shapes;
 namespace BookRead
 {
     /// <summary>
-    /// Логика взаимодействия для MainWindow.xaml
+    /// Логика взаимодействия для MainWindow.xaml 
     /// </summary>
     public partial class MainWindow : Window
     {
-        public MainWindow()
+        public MainWindow()                                                                       
         {
-            InitializeComponent();
+            InitializeComponent();   
         }
-    }
+    } 
 }
