@@ -13,7 +13,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace BookRead.Pages
+namespace BookRead.Pages.Auth
 {
     /// <summary>
     /// Логика взаимодействия для Page1Login.xaml
