@@ -106,6 +106,9 @@
     <Compile Include="Pages\Lists\Page5ReadingBooks.xaml.cs">
       <DependentUpon>Page5ReadingBooks.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Pages\Profile\Page6UserProfile.xaml.cs">
+      <DependentUpon>Page6UserProfile.xaml</DependentUpon>
+    </Compile>
     <Compile Include="ReadingLists.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
@@ -156,6 +159,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Pages\Lists\Page5ReadingBooks.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\Profile\Page6UserProfile.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -231,7 +238,6 @@
     <Folder Include="Images\" />
     <Folder Include="Pages\Admin\" />
     <Folder Include="Pages\Catalog\" />
-    <Folder Include="Pages\Profile\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
