@@ -143,6 +143,12 @@
     <Compile Include="Views\Window5EditBook.xaml.cs">
       <DependentUpon>Window5EditBook.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Window6Complaint.xaml.cs">
+      <DependentUpon>Window6Complaint.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Window7ChangePassword.xaml.cs">
+      <DependentUpon>Window7ChangePassword.xaml</DependentUpon>
+    </Compile>
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -192,6 +198,14 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Window5EditBook.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Window6Complaint.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Window7ChangePassword.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
