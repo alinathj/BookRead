@@ -17,7 +17,7 @@ namespace BookRead.Pages.Main
             CheckRoles();
 
             MainContentFrame.Navigate(
-                new Page1Catalog());
+                new Page4Catalog());
         }
 
         // проверяем роль
@@ -46,7 +46,7 @@ namespace BookRead.Pages.Main
         private void OpenCatalogPage(object sender, RoutedEventArgs e)
         {
             MainContentFrame.Navigate(
-                new Page1Catalog());
+                new Page4Catalog());
         }
 
         // списки
