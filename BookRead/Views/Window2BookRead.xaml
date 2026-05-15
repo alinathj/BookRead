@@ -1,0 +1,65 @@
+﻿<Window x:Class="BookRead.Views.Window2BookRead"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Window2BookRead"
+        Height="520"
+        Width="900"
+        WindowStartupLocation="CenterScreen"
+        Background="#EEF1F8">
+
+    <Grid Margin="20">
+
+        <Border Background="White"
+                CornerRadius="15"
+                Padding="20">
+
+            <Grid>
+
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0"
+                           Margin="0 0 0 20">
+
+                    <Button x:Name="BtnCloseReader"
+                            Content="←"
+                            Width="45"
+                            Height="45"
+                            FontSize="18"
+                            FontWeight="Bold"
+                            Background="#5865F2"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Click="CloseReaderWindow"/>
+
+                    <TextBlock Text="чтение книги"
+                               FontSize="24"
+                               FontWeight="Bold"
+                               Margin="20 0 0 0"
+                               VerticalAlignment="Center"
+                               Foreground="#2D2D30"/>
+                </DockPanel>
+
+                <Border Grid.Row="1"
+                        Background="#F7F8FC"
+                        CornerRadius="10">
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+
+                        <TextBlock Text="{Binding BookText}"
+                                   TextWrapping="Wrap"
+                                   FontSize="17"
+                                   Padding="25"
+                                   LineHeight="30"
+                                   Foreground="#3B3B3B"/>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
