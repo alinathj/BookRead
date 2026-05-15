@@ -100,6 +100,9 @@
     <Compile Include="Pages\Auth\Page1Login.xaml.cs">
       <DependentUpon>Page1Login.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Pages\Auth\Page2Register.xaml.cs">
+      <DependentUpon>Page2Register.xaml</DependentUpon>
+    </Compile>
     <Compile Include="ReadingLists.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
@@ -142,6 +145,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Pages\Auth\Page1Login.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\Auth\Page2Register.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

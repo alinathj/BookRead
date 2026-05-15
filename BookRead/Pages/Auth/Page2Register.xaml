@@ -1,0 +1,92 @@
+﻿<Page x:Class="BookRead.Pages.Auth.Page2Register"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      mc:Ignorable="d"
+      Title="Page2Register"
+      Background="#EEF2FF">
+
+    <Grid>
+
+        <Border Width="420"
+                Padding="30"
+                Background="White"
+                CornerRadius="20"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center">
+
+            <StackPanel>
+
+                <TextBlock Text="создание аккаунта"
+                           FontSize="28"
+                           FontWeight="Bold"
+                           Foreground="#2D2D30"
+                           HorizontalAlignment="Center"
+                           Margin="0 0 0 25"/>
+
+                <TextBlock Text="логин"
+                           Margin="0 0 0 5"
+                           FontSize="13"/>
+
+                <TextBox x:Name="TxtLogin"
+                         Height="38"
+                         Padding="10"
+                         Margin="0 0 0 15"/>
+
+                <TextBlock Text="имя пользователя"
+                           Margin="0 0 0 5"
+                           FontSize="13"/>
+
+                <TextBox x:Name="TxtName"
+                         Height="38"
+                         Padding="10"
+                         Margin="0 0 0 15"/>
+
+                <TextBlock Text="почта"
+                           Margin="0 0 0 5"
+                           FontSize="13"/>
+
+                <TextBox x:Name="TxtMail"
+                         Height="38"
+                         Padding="10"
+                         Margin="0 0 0 15"/>
+
+                <TextBlock Text="пароль"
+                           Margin="0 0 0 5"
+                           FontSize="13"/>
+
+                <PasswordBox x:Name="TxtPass"
+                             Height="38"
+                             Padding="10"
+                             Margin="0 0 0 15"/>
+
+                <TextBlock Text="повтор пароля"
+                           Margin="0 0 0 5"
+                           FontSize="13"/>
+
+                <PasswordBox x:Name="TxtPassRepeat"
+                             Height="38"
+                             Padding="10"
+                             Margin="0 0 0 25"/>
+
+                <Button Content="зарегистрироваться"
+                        Height="42"
+                        FontSize="15"
+                        FontWeight="Bold"
+                        Background="#5865F2"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Click="CreateAccount"/>
+
+                <Button Content="у меня уже есть аккаунт"
+                        Height="35"
+                        Margin="0 10 0 0"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="#5865F2"
+                        Click="OpenLoginPage"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Page>
