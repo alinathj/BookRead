@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using BookRead.Pages;
 
 namespace BookRead
 {
@@ -22,7 +23,8 @@ namespace BookRead
     {
         public MainWindow()                                                                       
         {
-            InitializeComponent();   
+            InitializeComponent();
+            MainFrame.Navigate(new Page1Login());
         }
     } 
 }
