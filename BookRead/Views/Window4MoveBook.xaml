@@ -3,67 +3,63 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        WindowStartupLocation="CenterOwner"
         mc:Ignorable="d"
-        Title="Window4MoveBook"
-        Height="350"
+        Title="добавить в список"
+        Height="400" 
         Width="500"
-        ResizeMode="NoResize"
-        WindowStartupLocation="CenterScreen"
-        Background="#EEF2FF">
+        Background="#F4F6FC">
 
     <Grid Margin="20">
+        <StackPanel>
+            <TextBlock Text="📚 добавить в список"
+                       FontSize="22" FontWeight="Bold"
+                       Foreground="#1E293B"
+                       FontFamily="Segoe UI"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,15"/>
 
-        <Border Background="White"
-                CornerRadius="20"
-                Padding="25">
+            <TextBlock Text="{Binding Title, StringFormat='книга: {0}'}"
+                       FontSize="14" FontFamily="Segoe UI"
+                       Foreground="#475569"
+                       Margin="0,0,0,15"
+                       HorizontalAlignment="Center"/>
 
-            <StackPanel>
+            <TextBlock Text="выберите статус"
+                       FontSize="14" FontFamily="Segoe UI"
+                       Foreground="#475569"
+                       Margin="0,0,0,8"/>
 
-                <TextBlock Text="смена статуса"
-                           FontSize="28"
-                           FontWeight="Bold"
-                           HorizontalAlignment="Center"
-                           Margin="0 0 0 25"/>
+            <ListBox x:Name="statusListBox"
+                     BorderBrush="#CBD5E1"
+                     BorderThickness="1"
+                     Background="White"
+                     Height="180">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <RadioButton GroupName="StatusGroup" 
+                                     Content="{Binding Name}" 
+                                     FontSize="13" 
+                                     FontFamily="Segoe UI"
+                                     Margin="10,5"
+                                     Checked="statusRadioButtonChecked"/>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
 
-                <Border Background="#F5F6FC"
-                        CornerRadius="12"
-                        Padding="15"
-                        Margin="0 0 0 20">
-
-                    <StackPanel>
-
-                        <TextBlock Text="книга"
-                                   Foreground="Gray"
-                                   FontSize="13"/>
-
-                        <TextBlock Text="{Binding Books.Title}"
-                                   FontSize="18"
-                                   FontWeight="SemiBold"
-                                   Margin="0 5 0 0"
-                                   TextWrapping="Wrap"/>
-                    </StackPanel>
-                </Border>
-
-                <TextBlock Text="новый статус"
-                           FontSize="14"
-                           Margin="0 0 0 8"/>
-
-                <ComboBox x:Name="ComboStatuses"
-                          Height="40"
-                          FontSize="14"
-                          Padding="8"
-                          DisplayMemberPath="Name"/>
-
-                <Button Content="сохранить изменения"
-                        Height="42"
-                        Margin="0 30 0 0"
-                        FontSize="15"
-                        FontWeight="Bold"
-                        Background="#5865F2"
-                        Foreground="White"
-                        BorderThickness="0"
-                        Click="SaveNewStatus"/>
-            </StackPanel>
-        </Border>
+            <Button x:Name="addToListButton"
+                    Content="добавить в список"
+                    FontSize="14" FontWeight="SemiBold"
+                    FontFamily="Segoe UI"
+                    Width="160" Height="36"
+                    Margin="0,25,0,0"
+                    HorizontalAlignment="Center"
+                    Background="#10B981"
+                    Foreground="White"
+                    BorderThickness="1"
+                    BorderBrush="#10B981"
+                    Cursor="Hand"
+                    Click="addToListButtonClick"/>
+        </StackPanel>
     </Grid>
 </Window>

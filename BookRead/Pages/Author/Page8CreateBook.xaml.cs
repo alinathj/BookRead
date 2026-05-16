@@ -6,133 +6,103 @@ using System.Windows.Controls;
 
 namespace BookRead.Pages.Author
 {
-    /// <summary>
-    /// страница добавления книги
-    /// </summary>
     public partial class Page8CreateBook : Page
     {
-        private List<Genres> AddedGenres;
-        private List<Genres> FreeGenres;
+        private List<Genres> selectedGenres;
+        private List<Genres> availableGenres;
 
         public Page8CreateBook()
         {
             InitializeComponent();
-
-            AddedGenres = new List<Genres>();
-
-            UpdateGenreList();
+            selectedGenres = new List<Genres>();
+            refreshGenres();
         }
 
-        // обновляем жанры
-        private void UpdateGenreList()
+        private void refreshGenres()
         {
-            var genreList = bd.Context.Genres.OrderBy(x => x.Name).ToList();
-
-            FreeGenres = genreList
-                .Where(x => !AddedGenres.Any(g => g.Id == x.Id))
-                .ToList();
-
-            ComboGenres.ItemsSource = FreeGenres;
-            ComboGenres.SelectedIndex = FreeGenres.Any() ? 0 : -1;
-
-            ListGenres.ItemsSource = AddedGenres.ToList();
+            var allGenres = bd.Context.Genres.OrderBy(g => g.Name).ToList();
+            availableGenres = allGenres.Where(g => !selectedGenres.Any(sg => sg.Id == g.Id)).ToList();
+            genreComboBox.ItemsSource = availableGenres;
+            genreComboBox.SelectedIndex = availableGenres.Any() ? 0 : -1;
+            genresListBox.ItemsSource = selectedGenres.ToList();
         }
 
-        // добавляем жанр
-        private void AddGenreBook(object sender, RoutedEventArgs e)
+        private void addGenreButtonClick(object sender, RoutedEventArgs e)
         {
-            if (ComboGenres.SelectedItem is Genres selectedGenre)
+            if (genreComboBox.SelectedItem is Genres selectedGenre)
             {
-                if (AddedGenres.Any(x => x.Id == selectedGenre.Id))
+                if (selectedGenres.Any(g => g.Id == selectedGenre.Id))
                 {
-                    MessageBox.Show("жанр уже добавлен");
-
+                    MessageBox.Show("этот жанр уже выбран");
                     return;
                 }
-
-                AddedGenres.Add(selectedGenre);
-
-                UpdateGenreList();
+                selectedGenres.Add(selectedGenre);
+                refreshGenres();
             }
         }
 
-        // удаляем жанр
-        private void DeleteGenreBook(object sender, RoutedEventArgs e)
+        private void deleteGenreButtonClick(object sender, RoutedEventArgs e)
         {
-            var currentBtn = (Button)sender;
+            var button = sender as Button;
+            var genre = button?.Tag as Genres;
+            if (genre == null) return;
 
-            var currentGenre = currentBtn.DataContext as Genres;
-
-            if (currentGenre == null)
-                return;
-
-            AddedGenres.Remove(currentGenre);
-
-            UpdateGenreList();
+            selectedGenres.Remove(genre);
+            refreshGenres();
         }
 
-        // создаем книгу
-        private void SaveNewBook(object sender, RoutedEventArgs e)
+        private void addBookButtonClick(object sender, RoutedEventArgs e)
         {
-            string image = TxtImage.Text.Trim();
-            string title = TxtBookName.Text.Trim();
-            string description = TxtInfo.Text.Trim();
-            string textBook = TxtBookText.Text.Trim();
+            string coverPath = coverPathTextBox.Text.Trim();
+            string title = titleTextBox.Text.Trim();
+            string description = descriptionTextBox.Text.Trim();
+            string content = contentTextBox.Text.Trim();
 
-            if (string.IsNullOrWhiteSpace(image) ||
+            if (string.IsNullOrWhiteSpace(coverPath) ||
                 string.IsNullOrWhiteSpace(title) ||
                 string.IsNullOrWhiteSpace(description) ||
-                string.IsNullOrWhiteSpace(textBook))
+                string.IsNullOrWhiteSpace(content))
             {
-                MessageBox.Show("заполните все поля");
-
+                MessageBox.Show("все поля обязательны для заполнения");
                 return;
             }
 
             try
             {
-                Books newBook = new Books()
+                var newBook = new Books
                 {
-                    CoverPath = image,
+                    CoverPath = coverPath,
                     Title = title,
                     Description = description,
-                    Content = textBook,
+                    Content = content,
                     AuthorId = UserData.CurrentUser.Id,
                     IsFrozen = false
                 };
-
                 bd.Context.Books.Add(newBook);
-
                 bd.Context.SaveChanges();
 
-                if (AddedGenres.Any())
+                if (selectedGenres.Any())
                 {
-                    int lastId = bd.Context.BookGenres.Any()
-                        ? bd.Context.BookGenres.Max(x => x.Id)
-                        : 0;
-
-                    foreach (var item in AddedGenres)
+                    int maxId = bd.Context.BookGenres.Any() ? bd.Context.BookGenres.Max(bg => bg.Id) : 0;
+                    foreach (var genre in selectedGenres)
                     {
-                        lastId++;
-
-                        bd.Context.BookGenres.Add(new BookGenres()
+                        maxId++;
+                        bd.Context.BookGenres.Add(new BookGenres
                         {
-                            Id = lastId,
+                            Id = maxId,
                             BookId = newBook.Id,
-                            GenreId = item.Id
+                            GenreId = genre.Id
                         });
                     }
-
                     bd.Context.SaveChanges();
                 }
 
-                MessageBox.Show("книга добавлена");
-
-                NavigationService.GoBack();
+                MessageBox.Show("книга успешно добавлена");
+                NavigationService?.GoBack();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                MessageBox.Show($"ошибка при добавлении книги: {ex.Message}");
             }
         }
     }

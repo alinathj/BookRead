@@ -2,27 +2,17 @@
 
 namespace BookRead.Views
 {
-    /// <summary>
-    /// окно чтения книги
-    /// </summary>
     public partial class Window2BookRead : Window
     {
-        // создаем окно
-        public Window2BookRead(string textBook)
+        public Window2BookRead(string text)
         {
             InitializeComponent();
-
-            // передаем текст
-            DataContext = new
-            {
-                BookText = textBook
-            };
+            this.DataContext = new { Content = text };
         }
 
-        // закрываем окно
-        private void CloseReaderWindow(object sender, RoutedEventArgs e)
+        private void closeButtonClick(object sender, RoutedEventArgs e)
         {
-            Close();
+            this.Close();
         }
     }
 }

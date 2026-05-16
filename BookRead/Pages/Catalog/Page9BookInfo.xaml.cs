@@ -4,266 +4,177 @@ using System.Data.Entity;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Navigation;
 using BookRead.Views;
 
-namespace BookRead.Pages
+namespace BookRead.Pages.Catalog
 {
-    // страница книги
     public partial class Page9BookInfo : Page
     {
-        private Books _currentBook;
-        private List<ComplaintTargetTypes> _targetTypes;
+        private Books currentBook;
+        private List<ComplaintTargetTypes> complaintTargetTypes;
 
         public Page9BookInfo(Books book)
         {
             InitializeComponent();
+            currentBook = book;
+            DataContext = currentBook;
 
-            _currentBook = book;
+            double avgRating = currentBook.Reviews.Any() ? currentBook.Reviews.Average(r => r.Rating) : 0;
+            ratingTextBlock.Text = avgRating.ToString("0");
 
-            DataContext = _currentBook;
+            complaintTargetTypes = bd.Context.ComplaintTargetTypes.ToList();
+            loadReviews();
 
-            double averageRating = _currentBook.Reviews.Any()
-                ? _currentBook.Reviews.Average(x => x.Rating)
-                : 0;
-
-            TbBookRating.Text = averageRating.ToString("0");
-
-            _targetTypes = bd.Context.ComplaintTargetTypes.ToList();
-
-            LoadBookReviews();
-
-            if (UserData.CurrentUser.Roles != null)
+            if (UserData.CurrentUser.Roles != null && UserData.CurrentUser.Roles.RoleName == "Администратор")
             {
-                if (UserData.CurrentUser.Roles.RoleName == "Администратор")
-                {
-                    BtnFreezeBook.Visibility = Visibility.Visible;
-                }
+                freezeBookButton.Visibility = Visibility.Visible;
             }
         }
 
-        // загрузка отзывов
-        private void LoadBookReviews()
+        private void loadReviews()
         {
-            IcReviews.Items.Clear();
-
-            var reviewList = bd.Context.Reviews
-                .Where(x => x.BookId == _currentBook.Id && !x.IsFrozen)
+            reviewsItemsControl.Items.Clear();
+            var reviews = bd.Context.Reviews
+                .Where(r => r.BookId == currentBook.Id && !r.IsFrozen)
                 .Include("Users")
                 .ToList();
-
-            foreach (var item in reviewList)
+            foreach (var review in reviews)
             {
-                IcReviews.Items.Add(item);
+                reviewsItemsControl.Items.Add(review);
             }
         }
 
-        // отображение кнопки
-        private void BtnFreezeReview_Loaded(object sender, RoutedEventArgs e)
+        private void freezeReviewButtonLoaded(object sender, RoutedEventArgs e)
         {
             if (UserData.CurrentUser?.Roles?.RoleName == "Администратор")
-            {
                 ((Button)sender).Visibility = Visibility.Visible;
-            }
         }
 
-        // чтение книги
-        private void BtnOpenBook_Click(object sender, RoutedEventArgs e)
+        private void readBookButtonClick(object sender, RoutedEventArgs e)
         {
-            if (!string.IsNullOrWhiteSpace(_currentBook.Content))
+            if (!string.IsNullOrEmpty(currentBook.Content))
             {
-                Window2BookRead window = new Window2BookRead(_currentBook.Content);
-
+                var window = new Window2BookRead(currentBook.Content);
                 window.Owner = Window.GetWindow(this);
-
                 window.Show();
             }
         }
 
-        // добавление книги
-        private void BtnMoveBook_Click(object sender, RoutedEventArgs e)
+        private void addToListButtonClick(object sender, RoutedEventArgs e)
         {
-            Window4MoveBook window = new Window4MoveBook(_currentBook);
-
+            var window = new Window4MoveBook(currentBook);
             window.Owner = Window.GetWindow(this);
-
             window.ShowDialog();
         }
 
-        // жалоба на книгу
-        private void BtnBookComplaint_Click(object sender, RoutedEventArgs e)
+        private void complainBookButtonClick(object sender, RoutedEventArgs e)
         {
-            Window6Complaint window = new Window6Complaint(
-                1,
-                _currentBook.Title,
-                _currentBook.Id);
-
+            var window = new Window6Complaint(1, currentBook.Title, currentBook.Id);
             window.Owner = Window.GetWindow(this);
-
             window.ShowDialog();
         }
 
-        // жалоба на отзыв
-        private void BtnReviewComplaint_Click(object sender, RoutedEventArgs e)
+        private void complainReviewButtonClick(object sender, RoutedEventArgs e)
         {
-            Button currentButton = (Button)sender;
-
-            if (currentButton.Tag != null)
+            var button = (Button)sender;
+            if (button.Tag != null)
             {
-                int reviewId = Convert.ToInt32(currentButton.Tag);
-
-                Window6Complaint window = new Window6Complaint(
-                    2,
-                    $"отзыв #{reviewId}",
-                    _currentBook.Id);
-
+                int reviewId = Convert.ToInt32(button.Tag);
+                var window = new Window6Complaint(2, $"отзыв #{reviewId}", currentBook.Id, reviewId);
                 window.Owner = Window.GetWindow(this);
-
                 window.ShowDialog();
             }
         }
 
-        // жалоба на автора
-        private void BtnAuthorComplaint_Click(object sender, RoutedEventArgs e)
+        private void complainAuthorButtonClick(object sender, RoutedEventArgs e)
         {
-            string authorName = "автор";
-
-            if (_currentBook.Users != null &&
-                _currentBook.Users.DisplayName != null)
-            {
-                authorName = _currentBook.Users.DisplayName;
-            }
-
-            Window6Complaint window = new Window6Complaint(
-                3,
-                authorName,
-                _currentBook.Id);
-
+            string authorName = currentBook.Users?.DisplayName ?? "автор";
+            var window = new Window6Complaint(3, authorName, currentBook.Id);
             window.Owner = Window.GetWindow(this);
-
             window.ShowDialog();
         }
 
-        // отправка отзыва
-        private void BtnSendReview_Click(object sender, RoutedEventArgs e)
+        private void submitReviewButtonClick(object sender, RoutedEventArgs e)
         {
-            string reviewText = TbReviewText.Text.Trim();
-
-            if (reviewText == "")
+            string text = newReviewTextBox.Text.Trim();
+            if (text == "")
             {
-                MessageBox.Show("введите отзыв");
+                MessageBox.Show("введите текст отзыва");
                 return;
             }
 
-            ComboBoxItem currentItem =
-                (ComboBoxItem)CbReviewRating.SelectedItem;
+            var selectedItem = (ComboBoxItem)ratingComboBox.SelectedItem;
+            int rating = int.Parse(selectedItem.Content.ToString());
 
-            int reviewRating =
-                int.Parse(currentItem.Content.ToString());
-
-            Reviews newReview = new Reviews()
+            var newReview = new Reviews
             {
-                BookId = _currentBook.Id,
+                BookId = currentBook.Id,
                 UserId = UserData.CurrentUser.Id,
-                Text = reviewText,
-                Rating = reviewRating,
+                Text = text,
+                Rating = rating,
                 CreatedAt = DateTime.Now,
                 IsFrozen = false
             };
-
             bd.Context.Reviews.Add(newReview);
-
             bd.Context.SaveChanges();
 
-            TbReviewText.Clear();
-
-            CbReviewRating.SelectedIndex = 7;
-
-            LoadBookReviews();
-
-            UpdateBookRating();
+            newReviewTextBox.Clear();
+            ratingComboBox.SelectedIndex = 7;
+            loadReviews();
+            updateAverageRating();
         }
 
-        // обновление рейтинга
-        private void UpdateBookRating()
+        private void updateAverageRating()
         {
-            double average = 0;
-
-            if (_currentBook.Reviews.Count > 0)
+            double avgRating = 0;
+            if (currentBook.Reviews.Count > 0)
             {
-                double total = 0;
-
-                foreach (var item in _currentBook.Reviews)
+                double sum = 0;
+                foreach (var review in currentBook.Reviews)
                 {
-                    total += item.Rating;
+                    sum += review.Rating;
                 }
-
-                average = total / _currentBook.Reviews.Count;
+                avgRating = sum / currentBook.Reviews.Count;
             }
-
-            TbBookRating.Text =
-                Math.Round(average).ToString();
+            ratingTextBlock.Text = Math.Round(avgRating).ToString();
         }
 
-        // заморозка книги
-        private void BtnFreezeBook_Click(object sender, RoutedEventArgs e)
+        private void freezeBookButtonClick(object sender, RoutedEventArgs e)
         {
-            MessageBoxResult result = MessageBox.Show(
-                $"заморозить книгу «{_currentBook.Title}»?",
-                "подтверждение",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
+            var result = MessageBox.Show($"заморозить книгу «{currentBook.Title}»?", "подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (result == MessageBoxResult.Yes)
             {
-                _currentBook.IsFrozen = true;
-
+                currentBook.IsFrozen = true;
                 bd.Context.SaveChanges();
-
                 MessageBox.Show("книга заморожена");
             }
         }
 
-        // заморозка отзыва
-        private void BtnFreezeReview_Click(object sender, RoutedEventArgs e)
+        private void freezeReviewButtonClick(object sender, RoutedEventArgs e)
         {
-            Button currentButton = (Button)sender;
-
-            int reviewId = (int)currentButton.Tag;
-
-            var currentReview = bd.Context.Reviews
-                .FirstOrDefault(x => x.Id == reviewId);
-
-            if (currentReview == null)
+            var button = (Button)sender;
+            int reviewId = (int)button.Tag;
+            var review = bd.Context.Reviews.FirstOrDefault(r => r.Id == reviewId);
+            if (review == null)
             {
                 MessageBox.Show("отзыв не найден");
                 return;
             }
-
-            if (currentReview.IsFrozen)
+            if (review.IsFrozen)
             {
-                MessageBox.Show("отзыв уже заморожен");
+                MessageBox.Show("этот отзыв уже заморожен");
                 return;
             }
-
-            MessageBoxResult result = MessageBox.Show(
-                "заморозить отзыв?",
-                "подтверждение",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
+            var result = MessageBox.Show("заморозить этот отзыв?", "подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (result == MessageBoxResult.Yes)
             {
-                currentReview.IsFrozen = true;
-
+                review.IsFrozen = true;
                 bd.Context.SaveChanges();
-
-                LoadBookReviews();
+                loadReviews();
             }
         }
 
-        // возврат назад
-        private void BtnBackPage_Click(object sender, RoutedEventArgs e)
+        private void backButtonClick(object sender, RoutedEventArgs e)
         {
             NavigationService?.GoBack();
         }

@@ -4,93 +4,94 @@ using System.Windows;
 
 namespace BookRead.Views
 {
-    // окно жалобы
     public partial class Window6Complaint : Window
     {
-        private int _selectedTypeId;
-        private string _selectedName;
-        private int _selectedBookId;
-        private int? _selectedTargetId;
+        private int targetTypeId;
+        private string targetName;
+        private int bookId;
+        private int? targetId;
 
         public Window6Complaint(int targetTypeId, string targetName, int bookId, int? targetId = null)
         {
             InitializeComponent();
 
-            _selectedTypeId = targetTypeId;
-            _selectedName = targetName;
-            _selectedBookId = bookId;
-            _selectedTargetId = targetId;
+            this.targetTypeId = targetTypeId;
+            this.targetName = targetName;
+            this.bookId = bookId;
+            this.targetId = targetId;
 
-            string currentType;
+            string typeText;
 
             switch (targetTypeId)
             {
                 case 1:
-                    currentType = "книгу";
+                    typeText = "книгу";
                     break;
 
                 case 2:
-                    currentType = "отзыв";
+                    typeText = "отзыв";
                     break;
 
                 case 3:
-                    currentType = "автора";
+                    typeText = "автора";
                     break;
 
                 default:
-                    currentType = "объект";
+                    typeText = "объект";
                     break;
             }
 
-            TbObjectType.Text = $"жалоба на {currentType}";
-            TbObjectName.Text = targetName;
+            targetInfoTextBlock.Text = typeText;
+            targetNameTextBlock.Text = targetName;
 
-            CbComplaintReason.ItemsSource = bd.Context.ComplaintReasons.ToList();
-            CbComplaintReason.SelectedIndex = 0;
+            reasonsComboBox.ItemsSource = bd.Context.ComplaintReasons.ToList();
+            reasonsComboBox.SelectedIndex = 0;
         }
 
-        // отправка жалобы
-        private void BtnSendComplaint_Click(object sender, RoutedEventArgs e)
+        private void sendComplaintButtonClick(object sender, RoutedEventArgs e)
         {
-            if (CbComplaintReason.SelectedItem == null)
+            if (reasonsComboBox.SelectedItem == null)
             {
-                MessageBox.Show("выберите причину");
+                MessageBox.Show("Выберите причину жалобы");
                 return;
             }
 
-            var currentReason = (ComplaintReasons)CbComplaintReason.SelectedItem;
+            var selectedReason = (ComplaintReasons)reasonsComboBox.SelectedItem;
 
-            var resultMessage = MessageBox.Show(
-                $"отправить жалобу?\nпричина: {currentReason.Name}",
-                "подтверждение",
+            var result = MessageBox.Show(
+                $"Отправить жалобу на {targetInfoTextBlock.Text} «{targetName}»?\nПричина: {selectedReason.Name}",
+                "Подтверждение",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
-            if (resultMessage != MessageBoxResult.Yes)
+            if (result != MessageBoxResult.Yes)
                 return;
 
             try
             {
-                var newComplaint = new Complaints()
+                var complaint = new Complaints
                 {
                     UserId = UserData.CurrentUser.Id,
-                    TargetTypeId = _selectedTypeId,
-                    ReasonId = currentReason.Id,
-                    BookId = _selectedBookId,
+                    TargetTypeId = targetTypeId,
+                    ReasonId = selectedReason.Id,
+                    BookId = bookId,
+                    TargetId = targetId,
                     CreatedAt = DateTime.Now
                 };
 
-                bd.Context.Complaints.Add(newComplaint);
+                bd.Context.Complaints.Add(complaint);
+
                 bd.Context.SaveChanges();
 
-                MessageBox.Show("жалоба отправлена");
+                MessageBox.Show("Жалоба отправлена");
 
                 DialogResult = true;
+
                 Close();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"ошибка: {ex.Message}");
+                MessageBox.Show($"Ошибка: {ex.Message}");
             }
         }
     }

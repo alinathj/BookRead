@@ -4,152 +4,51 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="Window5EditBook"
-        Height="650"
-        Width="1000"
-        Background="#EEF2FF"
-        WindowStartupLocation="CenterScreen">
+        Title="переместить книгу"
+        Height="300"
+        Width="450"
+        WindowStartupLocation="CenterOwner"
+        Background="#F4F6FC">
 
     <Grid Margin="20">
+        <StackPanel>
+            <TextBlock Text="переместить книгу"
+                       FontSize="20" FontWeight="Bold"
+                       Foreground="#1E293B"
+                       FontFamily="Segoe UI"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,15"/>
 
-        <Border Background="White"
-                CornerRadius="25"
-                Padding="25">
+            <TextBlock Text="{Binding Books.Title, StringFormat='книга: {0}'}"
+                       FontSize="14" FontFamily="Segoe UI"
+                       Foreground="#475569"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,15"/>
 
-            <Grid>
+            <TextBlock Text="новый статус"
+                       FontSize="13" FontFamily="Segoe UI"
+                       Foreground="#475569"
+                       Margin="0,10,0,5"/>
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="320"/>
-                    <ColumnDefinition Width="20"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+            <ComboBox x:Name="statusComboBox"
+                      Height="32" FontSize="13"
+                      FontFamily="Segoe UI"
+                      BorderBrush="#CBD5E1" BorderThickness="1"
+                      DisplayMemberPath="Name"/>
 
-                <Border Grid.Column="0"
-                        CornerRadius="18"
-                        Background="#F4F6FB">
-
-                    <Image Source="{Binding CoverPath}"
-                           Stretch="UniformToFill"/>
-                </Border>
-
-                <ScrollViewer Grid.Column="2"
-                              VerticalScrollBarVisibility="Auto">
-
-                    <StackPanel>
-
-                        <TextBlock Text="редактирование книги"
-                                   FontSize="28"
-                                   FontWeight="Bold"
-                                   Margin="0 0 0 25"/>
-
-                        <TextBlock Text="название"/>
-
-                        <TextBox x:Name="TxtBookName"
-                                 Height="38"
-                                 Margin="0 5 0 15"
-                                 Padding="10"
-                                 Text="{Binding Title}"/>
-
-                        <TextBlock Text="обложка"/>
-
-                        <TextBox x:Name="TxtImagePath"
-                                 Height="38"
-                                 Margin="0 5 0 15"
-                                 Padding="10"
-                                 Text="{Binding CoverPath}"/>
-
-                        <TextBlock Text="жанры"
-                                   Margin="0 0 0 8"/>
-
-                        <StackPanel Orientation="Horizontal"
-                                    Margin="0 0 0 15">
-
-                            <ComboBox x:Name="ComboGenres"
-                                      Width="220"
-                                      Height="35"
-                                      Padding="5"
-                                      DisplayMemberPath="Name"/>
-
-                            <Button Content="добавить"
-                                    Width="120"
-                                    Height="35"
-                                    Margin="10 0 0 0"
-                                    Background="#5865F2"
-                                    Foreground="White"
-                                    BorderThickness="0"
-                                    Click="AddGenreToBook"/>
-                        </StackPanel>
-
-                        <ListBox x:Name="ListGenres"
-                                 Height="110"
-                                 Margin="0 0 0 20">
-
-                            <ListBox.ItemTemplate>
-
-                                <DataTemplate>
-
-                                    <Border Background="#F5F6FC"
-                                            CornerRadius="10"
-                                            Margin="0 0 0 8"
-                                            Padding="10">
-
-                                        <Grid>
-
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-
-                                            <TextBlock Text="{Binding Genres.Name}"
-                                                       VerticalAlignment="Center"
-                                                       FontSize="14"/>
-
-                                            <Button Grid.Column="1"
-                                                    Width="80"
-                                                    Height="28"
-                                                    Content="убрать"
-                                                    Background="#FF6B6B"
-                                                    Foreground="White"
-                                                    BorderThickness="0"
-                                                    Click="DeleteGenreFromBook"/>
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-
-                        <TextBlock Text="описание"/>
-
-                        <TextBox x:Name="TxtDescriptionBook"
-                                 Height="90"
-                                 Margin="0 5 0 20"
-                                 Padding="10"
-                                 TextWrapping="Wrap"
-                                 AcceptsReturn="True"
-                                 Text="{Binding Description}"/>
-
-                        <TextBlock Text="текст книги"/>
-
-                        <TextBox x:Name="TxtBookContent"
-                                 Height="180"
-                                 Margin="0 5 0 25"
-                                 Padding="10"
-                                 TextWrapping="Wrap"
-                                 AcceptsReturn="True"
-                                 VerticalScrollBarVisibility="Auto"
-                                 Text="{Binding Content}"/>
-
-                        <Button Content="сохранить изменения"
-                                Height="42"
-                                FontSize="15"
-                                FontWeight="Bold"
-                                Background="#22C55E"
-                                Foreground="White"
-                                BorderThickness="0"
-                                Click="SaveBookChanges"/>
-                    </StackPanel>
-                </ScrollViewer>
-            </Grid>
-        </Border>
+            <Button x:Name="moveButton"
+                    Content="переместить"
+                    Width="130" Height="36"
+                    Margin="0,25,0,0"
+                    HorizontalAlignment="Center"
+                    Background="#4F46E5"
+                    Foreground="White"
+                    BorderThickness="1"
+                    BorderBrush="#4F46E5"
+                    FontSize="14" FontWeight="SemiBold"
+                    FontFamily="Segoe UI"
+                    Cursor="Hand"
+                    Click="moveButtonClick"/>
+        </StackPanel>
     </Grid>
 </Window>

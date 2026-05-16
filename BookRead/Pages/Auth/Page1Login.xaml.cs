@@ -1,14 +1,11 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Data.Entity;
 using BookRead.Pages.Main;
 
 namespace BookRead.Pages.Auth
 {
-    /// <summary>
-    /// страница входа
-    /// </summary>
     public partial class Page1Login : Page
     {
         public Page1Login()
@@ -16,54 +13,34 @@ namespace BookRead.Pages.Auth
             InitializeComponent();
         }
 
-        // вход
-        private void EnterProfile(object sender, RoutedEventArgs e)
+        private void signInButtonClick(object sender, RoutedEventArgs e)
         {
-            string login =
-                TxtLogin.Text.Trim();
+            string login = loginTextBox.Text.Trim();
+            string password = passwordBox.Password;
 
-            string password =
-                TxtPassword.Password;
-
-            if (string.IsNullOrWhiteSpace(login) ||
-                string.IsNullOrWhiteSpace(password))
+            if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(password))
             {
-                MessageBox.Show(
-                    "заполни поля");
-
+                MessageBox.Show("заполните логин и пароль");
                 return;
             }
 
-            Users currentUser =
-                bd.Context.Users
-                .Include("Roles")
-                .FirstOrDefault(x =>
-                    x.Login == login &&
-                    x.Password == password);
+            var user = bd.Context.Users.Include("Roles").FirstOrDefault(u => u.Login == login && u.Password == password);
 
-            if (currentUser == null)
+            if (user == null)
             {
-                MessageBox.Show(
-                    "неверный логин или пароль");
-
+                MessageBox.Show("неверный логин или пароль");
                 return;
             }
 
-            UserData.CurrentUser =
-                currentUser;
+            UserData.CurrentUser = user;
 
-            MainWindow mainWindow =
-                Application.Current.MainWindow as MainWindow;
-
-            mainWindow.MainFrame.Navigate(
-                new Page3Main());
+            var mainWindow = Application.Current.MainWindow as MainWindow;
+            mainWindow?.MainFrame.Navigate(new Page3Main());
         }
 
-        // переход к регистрации
-        private void OpenRegister(object sender, RoutedEventArgs e)
+        private void goToRegisterButtonClick(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(
-                new Page2Register());
+            NavigationService?.Navigate(new Page2Register());
         }
     }
 }

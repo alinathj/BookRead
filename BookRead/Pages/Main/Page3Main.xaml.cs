@@ -1,94 +1,65 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
+using BookRead.Pages.Catalog;
 using BookRead.Pages.Lists;
+using BookRead.Pages.Admin;
+using BookRead.Pages.Author;
 using BookRead.Pages.Profile;
+using BookRead.Pages.Auth;
 
 namespace BookRead.Pages.Main
 {
-    /// <summary>
-    /// главная страница
-    /// </summary>
     public partial class Page3Main : Page
     {
         public Page3Main()
         {
             InitializeComponent();
 
-            CheckRoles();
-
-            MainContentFrame.Navigate(
-                new Page4Catalog());
-        }
-
-        // проверяем роль
-        private void CheckRoles()
-        {
-            if (UserData.CurrentUser.Roles?.RoleName == "Администратор")
-            {
-                BtnOpenAdmin.Visibility =
-                    Visibility.Visible;
-            }
-
-            if (UserData.CurrentUser.Roles?.RoleName == "Автор")
-            {
-                BtnOpenAuthor.Visibility =
-                    Visibility.Visible;
-            }
+            string role = UserData.CurrentUser.Roles?.RoleName;
+            if (role == "Администратор")
+                adminButton.Visibility = Visibility.Visible;
+            else if (role == "Автор")
+                authorButton.Visibility = Visibility.Visible;
 
             if (UserData.CurrentUser.IsFrozen)
-            {
-                BtnFreezeAlert.Visibility =
-                    Visibility.Visible;
-            }
+                frozenWarningButton.Visibility = Visibility.Visible;
+
+            ContentFrame.Navigate(new Page4Catalog());
         }
 
-        // каталог
-        private void OpenCatalogPage(object sender, RoutedEventArgs e)
+        private void catalogButtonClick(object sender, RoutedEventArgs e)
         {
-            MainContentFrame.Navigate(
-                new Page4Catalog());
+            ContentFrame.Navigate(new Page4Catalog());
         }
 
-        // списки
-        private void OpenReadingPage(object sender, RoutedEventArgs e)
+        private void listsButtonClick(object sender, RoutedEventArgs e)
         {
-            MainContentFrame.Navigate(
-                new Page5ReadingBooks());
+            ContentFrame.Navigate(new Page5ReadingBooks());
         }
 
-        // админ
-        private void OpenAdminPage(object sender, RoutedEventArgs e)
+        private void adminButtonClick(object sender, RoutedEventArgs e)
         {
-            MainContentFrame.Navigate(
-                new Page7Admin());
+            ContentFrame.Navigate(new Page7Admin());
         }
 
-        // автор
-        private void OpenAuthorPage(object sender, RoutedEventArgs e)
+        private void authorButtonClick(object sender, RoutedEventArgs e)
         {
-            MainContentFrame.Navigate(
-                new Page8Author());
+            ContentFrame.Navigate(new Page10AuthorPanel());
         }
 
-        // профиль
-        private void OpenProfilePage(object sender, RoutedEventArgs e)
+        private void profileButtonClick(object sender, RoutedEventArgs e)
         {
-            MainContentFrame.Navigate(
-                new Page6UserProfile());
+            ContentFrame.Navigate(new Page6UserProfile());
         }
 
-        // выходим
-        private void ExitAccount(object sender, RoutedEventArgs e)
+        private void logoutButtonClick(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(
-                new Page1Login());
+            NavigationService.Navigate(new Page1Login());
         }
 
-        // предупреждение
-        private void ShowFreezeMessage(object sender, RoutedEventArgs e)
+        private void frozenWarningButtonClick(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show(
-                "аккаунт заморожен");
+            MessageBox.Show("ваш аккаунт заморожен. вы можете оспорить заморозку в профиле");
         }
     }
 }

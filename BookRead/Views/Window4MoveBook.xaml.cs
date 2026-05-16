@@ -1,61 +1,61 @@
 ﻿using System;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace BookRead.Views
 {
-    /// <summary>
-    /// окно смены статуса
-    /// </summary>
     public partial class Window4MoveBook : Window
     {
-        private ReadingLists CurrentEntry;
+        private Books currentBook;
+        private StatusBooks selectedStatus;
 
-        public Window4MoveBook(ReadingLists entry)
+        public Window4MoveBook(Books book)
         {
             InitializeComponent();
-
-            CurrentEntry = entry;
-
-            DataContext = CurrentEntry;
-
-            var allStatuses =
-                bd.Context.StatusBooks.ToList();
-
-            ComboStatuses.ItemsSource = allStatuses;
-
-            ComboStatuses.SelectedItem =
-                allStatuses.FirstOrDefault(x =>
-                    x.Id == CurrentEntry.StatusId);
+            currentBook = book;
+            DataContext = currentBook;
+            statusListBox.ItemsSource = bd.Context.StatusBooks.ToList();
         }
 
-        // сохраняем новый статус
-        private void SaveNewStatus(object sender, RoutedEventArgs e)
+        private void statusRadioButtonChecked(object sender, RoutedEventArgs e)
         {
-            if (ComboStatuses.SelectedItem is StatusBooks newStatus)
+            selectedStatus = ((RadioButton)sender).DataContext as StatusBooks;
+        }
+
+        private void addToListButtonClick(object sender, RoutedEventArgs e)
+        {
+            if (selectedStatus == null)
             {
-                if (newStatus.Id == CurrentEntry.StatusId)
+                MessageBox.Show("выберите статус");
+                return;
+            }
+
+            if (bd.Context.ReadingLists.Any(r => r.UserId == UserData.CurrentUser.Id && r.BookId == currentBook.Id))
+            {
+                MessageBox.Show("эта книга уже есть в вашем списке");
+                this.DialogResult = false;
+                this.Close();
+                return;
+            }
+
+            try
+            {
+                bd.Context.ReadingLists.Add(new ReadingLists
                 {
-                    MessageBox.Show("этот статус уже выбран");
-
-                    return;
-                }
-
-                ReadingLists currentBook =
-                    bd.Context.ReadingLists.Find(CurrentEntry.Id);
-
-                if (currentBook != null)
-                {
-                    currentBook.StatusId = newStatus.Id;
-
-                    currentBook.UpdatedAt = DateTime.Now;
-
-                    bd.Context.SaveChanges();
-
-                    DialogResult = true;
-
-                    Close();
-                }
+                    UserId = UserData.CurrentUser.Id,
+                    BookId = currentBook.Id,
+                    StatusId = selectedStatus.Id,
+                    UpdatedAt = DateTime.Now
+                });
+                bd.Context.SaveChanges();
+                MessageBox.Show("книга успешно сохранена");
+                this.DialogResult = true;
+                this.Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"ошибка сохранения: {ex.Message}");
             }
         }
     }

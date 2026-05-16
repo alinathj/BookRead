@@ -1,44 +1,37 @@
-﻿using System;
-using System.Windows;
+﻿using System.Windows;
 
 namespace BookRead.Views
 {
-    // окно смены пароля
     public partial class Window7ChangePassword : Window
     {
-        private Users _currentUser;
+        private Users currentUser;
 
         public Window7ChangePassword(Users user)
         {
             InitializeComponent();
-
-            _currentUser = user;
+            currentUser = user;
         }
 
-        // сохранение пароля
-        private void BtnUpdatePassword_Click(object sender, RoutedEventArgs e)
+        private void savePasswordButtonClick(object sender, RoutedEventArgs e)
         {
-            string firstPassword = PbNewPassword.Password.Trim();
-            string secondPassword = PbRepeatPassword.Password.Trim();
+            string newPassword = newPasswordBox.Password.Trim();
+            string repeatPassword = repeatPasswordBox.Password.Trim();
 
-            if (string.IsNullOrWhiteSpace(firstPassword))
+            if (string.IsNullOrWhiteSpace(newPassword))
             {
                 MessageBox.Show("введите пароль");
                 return;
             }
 
-            if (firstPassword != secondPassword)
+            if (newPassword != repeatPassword)
             {
                 MessageBox.Show("пароли не совпадают");
                 return;
             }
 
-            _currentUser.Password = firstPassword;
-
+            currentUser.Password = newPassword;
             bd.Context.SaveChanges();
-
-            MessageBox.Show("пароль изменен");
-
+            MessageBox.Show("пароль успешно изменён");
             Close();
         }
     }

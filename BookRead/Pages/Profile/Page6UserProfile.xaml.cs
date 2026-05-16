@@ -4,178 +4,181 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using BookRead.Pages.Catalog;
+using BookRead.Pages.Main;
+using BookRead.Views;
 
 namespace BookRead.Pages.Profile
 {
-    /// <summary>
-    /// страница профиля
-    /// </summary>
     public partial class Page6UserProfile : Page
     {
         public Page6UserProfile()
         {
             InitializeComponent();
-
-            Loaded += LoadProfilePage;
+            Loaded += ProfilePage_Loaded;
         }
 
-        // загружаем профиль
-        private void LoadProfilePage(object sender, RoutedEventArgs e)
+        private void ProfilePage_Loaded(object sender, RoutedEventArgs e)
         {
-            Users currentUser = UserData.CurrentUser;
+            var user = UserData.CurrentUser;
 
-            if (currentUser.Roles?.RoleName == "Читатель")
-            {
-                BtnBecomeAuthor.Visibility = Visibility.Visible;
-            }
+            // показываем кнопку заявки на автора
+            if (user.Roles?.RoleName == "Читатель")
+                authorRequestButton.Visibility = Visibility.Visible;
             else
-            {
-                BtnBecomeAuthor.Visibility = Visibility.Collapsed;
-            }
+                authorRequestButton.Visibility = Visibility.Collapsed;
 
-            if (currentUser.IsFrozen)
+            // проверка заморозки
+            if (user.IsFrozen)
             {
-                string freezeReason = "причина не указана";
+                string reason = "причина не указана";
 
                 var lastComplaint = bd.Context.Complaints
-                    .Where(x =>
-                        x.TargetTypeId == 3 &&
-                        x.IsConfirmed == true &&
-                        x.Books.AuthorId == currentUser.Id)
-                    .OrderByDescending(x => x.CreatedAt)
+                    .Where(c =>
+                        c.TargetTypeId == 3 &&
+                        c.IsConfirmed == true &&
+                        c.Books.AuthorId == user.Id)
+                    .OrderByDescending(c => c.CreatedAt)
                     .FirstOrDefault();
 
                 if (lastComplaint != null &&
                     lastComplaint.ComplaintReasons != null)
                 {
-                    freezeReason =
-                        lastComplaint.ComplaintReasons.Name;
+                    reason = lastComplaint.ComplaintReasons.Name;
                 }
 
-                MessageBoxResult result =
-                    MessageBox.Show(
-                        $"аккаунт заморожен\n\nпричина: {freezeReason}\n\nотправить заявку на разморозку?",
-                        "блокировка",
-                        MessageBoxButton.YesNo);
+                var result = MessageBox.Show(
+                    $"ваш аккаунт заморожен.\nпричина: {reason}\n\nхотите подать заявку на разморозку?",
+                    "заморожен",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning);
 
                 if (result == MessageBoxResult.Yes)
                 {
-                    UnfreezeApplications request =
-                        new UnfreezeApplications()
-                        {
-                            UserId = currentUser.Id,
-                            Reason = "оспаривание блокировки",
-                            StatusId = 1,
-                            CreatedAt = DateTime.Now,
-                            BookId = null
-                        };
+                    var request = new UnfreezeApplications
+                    {
+                        UserId = user.Id,
+                        Reason = "оспаривание заморозки аккаунта",
+                        StatusId = 1,
+                        CreatedAt = DateTime.Now,
+                        BookId = null
+                    };
 
                     bd.Context.UnfreezeApplications.Add(request);
-
                     bd.Context.SaveChanges();
 
-                    MessageBox.Show("заявка отправлена");
+                    MessageBox.Show("заявка на разморозку отправлена");
                 }
 
-                MainWindow main =
-                    Application.Current.MainWindow as MainWindow;
-
-                main.MainFrame.Navigate(new MainPage());
+                var mainWindow = Application.Current.MainWindow as MainWindow;
+                mainWindow?.MainFrame.Navigate(new Page3Main());
 
                 return;
             }
 
-            DataContext = currentUser;
+            // данные профиля
+            DataContext = user;
 
-            ListUserReviews.ItemsSource =
-                bd.Context.Reviews
-                .Where(x => x.UserId == currentUser.Id)
+            // загрузка отзывов
+            var reviews = bd.Context.Reviews
+                .Where(r => r.UserId == user.Id)
                 .Include("Books")
-                .OrderByDescending(x => x.CreatedAt)
+                .OrderByDescending(r => r.CreatedAt)
                 .ToList();
+
+            reviewsListBox.ItemsSource = reviews;
         }
 
-        // меняем пароль
-        private void ChangeUserPassword(object sender, RoutedEventArgs e)
+        // смена пароля
+        private void changePasswordButtonClick(object sender, RoutedEventArgs e)
         {
-            ChangePasswordWindow passwordWindow =
-                new ChangePasswordWindow(UserData.CurrentUser);
+            var button = sender as Button;
 
-            passwordWindow.ShowDialog();
+            if (button == null) return;
+
+            var user = button.DataContext as Users;
+
+            if (user == null) return;
+
+            var window = new Window7ChangePassword(user);
+
+            window.ShowDialog();
         }
 
         // заявка на автора
-        private void SendAuthorRequest(object sender, RoutedEventArgs e)
+        private void authorRequestButtonClick(object sender, RoutedEventArgs e)
         {
-            Users currentUser = UserData.CurrentUser;
+            var user = UserData.CurrentUser;
 
-            bool hasRequest =
-                bd.Context.AuthorApplications
-                .Any(x => x.UserId == currentUser.Id);
+            bool alreadyRequested =
+                bd.Context.AuthorApplications.Any(a => a.UserId == user.Id);
 
-            if (hasRequest)
+            if (alreadyRequested)
             {
-                MessageBox.Show("заявка уже отправлена");
-
+                MessageBox.Show("вы уже подавали заявку на роль автора");
                 return;
             }
 
-            MessageBoxResult result =
-                MessageBox.Show(
-                    "отправить заявку на автора?",
-                    "подтверждение",
-                    MessageBoxButton.YesNo);
+            var result = MessageBox.Show(
+                "подать заявку на получение роли «автор»?",
+                "подтверждение",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
 
             if (result == MessageBoxResult.Yes)
             {
                 try
                 {
-                    AuthorApplications request =
-                        new AuthorApplications()
-                        {
-                            UserId = currentUser.Id,
-                            StatusId = 1,
-                            CreatedAt = DateTime.Now
-                        };
+                    var request = new AuthorApplications
+                    {
+                        UserId = user.Id,
+                        StatusId = 1,
+                        CreatedAt = DateTime.Now
+                    };
 
                     bd.Context.AuthorApplications.Add(request);
 
                     bd.Context.SaveChanges();
 
-                    MessageBox.Show("заявка отправлена");
+                    MessageBox.Show("заявка принята");
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message);
+                    MessageBox.Show($"ошибка: {ex.Message}");
                 }
             }
         }
 
-        // открываем книгу
-        private void OpenReviewBook(object sender, MouseButtonEventArgs e)
+        // переход к книге по отзыву
+        private void reviewBorderMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            Border border = sender as Border;
+            var border = sender as Border;
 
-            Reviews currentReview =
-                border.DataContext as Reviews;
+            if (border == null) return;
 
-            if (currentReview == null)
-                return;
+            var review = border.DataContext as Reviews;
 
-            if (currentReview.IsFrozen)
+            if (review == null) return;
+
+            // если отзыв заморожен
+            if (review.IsFrozen)
             {
-                MessageBox.Show("отзыв заморожен");
+                MessageBox.Show(
+                    "этот отзыв заморожен и недоступен для просмотра",
+                    "доступ ограничен",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
 
                 return;
             }
 
-            if (currentReview.Books != null)
+            // переход к книге
+            if (review.Books != null)
             {
-                MainWindow main =
-                    Application.Current.MainWindow as MainWindow;
+                var mainWindow = Application.Current.MainWindow as MainWindow;
 
-                main.MainFrame.Navigate(
-                    new Page4Book(currentReview.Books));
+                mainWindow?.MainFrame.Navigate(
+                    new Page9BookInfo(review.Books));
             }
         }
     }

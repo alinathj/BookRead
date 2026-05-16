@@ -1,172 +1,97 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using BookRead.Pages.Catalog; // важно для Page9BookInfo
+using BookRead.Views;
 
 namespace BookRead.Pages.Lists
 {
-    /// <summary>
-    /// страница списков книг
-    /// </summary>
     public partial class Page5ReadingBooks : Page
     {
-        private List<ReadingLists> UserBooks;
-
-        private List<StatusBooks> StatusList;
-
-        private List<Genres> GenreList;
+        private List<ReadingLists> allUserBooks;
+        private List<StatusBooks> statuses;
+        private List<Genres> genres;
 
         public Page5ReadingBooks()
         {
             InitializeComponent();
-
-            GetData();
+            loadData();
         }
 
-        // загружаем данные
-        private void GetData()
+        private void loadData()
         {
-            int currentUser = UserData.CurrentUser.Id;
-
-            UserBooks = bd.Context.ReadingLists
-                .Where(x => x.UserId == currentUser)
+            int userId = UserData.CurrentUser.Id;
+            allUserBooks = bd.Context.ReadingLists
+                .Where(r => r.UserId == userId)
                 .Include("Books.Users")
                 .ToList();
 
-            StatusList = bd.Context.StatusBooks.ToList();
+            statuses = bd.Context.StatusBooks.ToList();
+            statuses.Insert(0, new StatusBooks { Id = 0, Name = "все" });
+            statusListBox.ItemsSource = statuses;
+            statusListBox.SelectedIndex = 0;
 
-            StatusList.Insert(0, new StatusBooks()
-            {
-                Id = 0,
-                Name = "Все"
-            });
-
-            ListStatusBooks.ItemsSource = StatusList;
-
-            ListStatusBooks.SelectedIndex = 0;
-
-            GenreList = bd.Context.Genres.ToList();
-
-            GenreList.Insert(0, new Genres()
-            {
-                Id = 0,
-                Name = "Все жанры"
-            });
-
-            ComboGenres.ItemsSource = GenreList;
-
-            ComboGenres.SelectedIndex = 0;
-
-            UpdateBooks();
+            genres = bd.Context.Genres.ToList();
+            genres.Insert(0, new Genres { Id = 0, Name = "все жанры" });
+            genreComboBox.ItemsSource = genres;
+            genreComboBox.DisplayMemberPath = "Name";
+            genreComboBox.SelectedIndex = 0;
         }
 
-        // обновляем список
-        private void UpdateBooks()
+        private void genreComboBoxSelectionChanged(object sender, SelectionChangedEventArgs e) => updateList();
+        private void statusListBoxSelectionChanged(object sender, SelectionChangedEventArgs e) => updateList();
+        private void searchTextBoxTextChanged(object sender, TextChangedEventArgs e) => updateList();
+        private void sortComboBoxSelectionChanged(object sender, SelectionChangedEventArgs e) => updateList();
+
+        private void updateList()
         {
-            if (UserBooks == null)
-                return;
+            if (allUserBooks == null) return;
+            var filtered = allUserBooks.AsEnumerable();
 
-            var currentBooks = UserBooks.AsEnumerable();
+            if (statusListBox.SelectedItem is StatusBooks selectedStatus && selectedStatus.Id != 0)
+                filtered = filtered.Where(r => r.StatusId == selectedStatus.Id);
 
-            if (ListStatusBooks.SelectedItem is StatusBooks status &&
-                status.Id != 0)
-            {
-                currentBooks = currentBooks
-                    .Where(x => x.StatusId == status.Id);
-            }
+            string text = searchTextBox.Text.ToLower();
+            if (!string.IsNullOrWhiteSpace(text))
+                filtered = filtered.Where(r => r.Books.Title.ToLower().Contains(text) || r.Books.Users.DisplayName.ToLower().Contains(text));
 
-            string search = TxtFindBook.Text.ToLower();
+            if (genreComboBox.SelectedItem is Genres selectedGenre && selectedGenre.Id != 0)
+                filtered = filtered.Where(r => r.Books.BookGenres.Any(bg => bg.GenreId == selectedGenre.Id));
 
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                currentBooks = currentBooks.Where(x =>
-                    x.Books.Title.ToLower().Contains(search) ||
-                    x.Books.Users.DisplayName.ToLower().Contains(search));
-            }
-
-            if (ComboGenres.SelectedItem is Genres genre &&
-                genre.Id != 0)
-            {
-                currentBooks = currentBooks.Where(x =>
-                    x.Books.BookGenres.Any(g =>
-                        g.GenreId == genre.Id));
-            }
-
-            switch (ComboSort.SelectedIndex)
+            switch (sortComboBox.SelectedIndex)
             {
                 case 1:
-
-                    currentBooks = currentBooks
-                        .OrderBy(x => x.Books.Title);
-
+                    filtered = filtered.OrderBy(r => r.Books.Title);
                     break;
-
                 case 2:
-
-                    currentBooks = currentBooks
-                        .OrderByDescending(x =>
-                            x.Books.Reviews.Any()
-                            ? x.Books.Reviews.Average(r => r.Rating)
-                            : 0);
-
+                    filtered = filtered.OrderByDescending(r => r.Books.Reviews.Any() ? r.Books.Reviews.Average(rev => rev.Rating) : 0);
                     break;
             }
 
-            ListBooks.ItemsSource = currentBooks.ToList();
+            booksListBox.ItemsSource = filtered.ToList();
         }
 
-        // поиск
-        private void SearchBookText(object sender, TextChangedEventArgs e)
+        private void moveButtonClick(object sender, RoutedEventArgs e)
         {
-            UpdateBooks();
-        }
-
-        // сортировка
-        private void ChangeSortBooks(object sender, SelectionChangedEventArgs e)
-        {
-            UpdateBooks();
-        }
-
-        // жанры
-        private void ChooseGenre(object sender, SelectionChangedEventArgs e)
-        {
-            UpdateBooks();
-        }
-
-        // статус
-        private void SelectStatusBook(object sender, SelectionChangedEventArgs e)
-        {
-            UpdateBooks();
-        }
-
-        // меняем статус
-        private void MoveBookStatus(object sender, RoutedEventArgs e)
-        {
-            if (((Button)sender).DataContext is ReadingLists currentBook)
+            if (((Button)sender).DataContext is ReadingLists selectedEntry)
             {
-                Window4MoveBook moveWindow =
-                    new Window4MoveBook(currentBook);
-
-                moveWindow.Owner = Window.GetWindow(this);
-
-                moveWindow.ShowDialog();
-
-                UpdateBooks();
+                var window = new Window4MoveBook(selectedEntry.Books); // передаём Books
+                window.Owner = Window.GetWindow(this);
+                window.ShowDialog();
+                updateList();
             }
         }
 
-        // открываем книгу
-        private void OpenBookPage(object sender, MouseButtonEventArgs e)
+        private void booksListBoxMouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
-            if (ListBooks.SelectedItem is ReadingLists book)
+            if (booksListBox.SelectedItem is ReadingLists entry)
             {
-                MainWindow main =
-                    Application.Current.MainWindow as MainWindow;
-
-                main.MainFrame.Navigate(
-                    new Page4Book(book.Books));
+                var mainWindow = Application.Current.MainWindow as MainWindow;
+                mainWindow?.MainFrame.Navigate(new Page9BookInfo(entry.Books));
             }
         }
     }

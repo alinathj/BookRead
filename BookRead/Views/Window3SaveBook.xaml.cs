@@ -1,84 +1,106 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 
 namespace BookRead.Views
 {
-    /// <summary>
-    /// окно сохранения книги
-    /// </summary>
     public partial class Window3SaveBook : Window
     {
-        private Books CurrentBook;
-
-        private StatusBooks SelectedBookStatus;
+        private Books currentBook;
+        private List<BookGenres> bookGenres;
+        private List<Genres> availableGenres;
 
         public Window3SaveBook(Books book)
         {
             InitializeComponent();
-
-            CurrentBook = book;
-
-            DataContext = CurrentBook;
-
-            ListStatuses.ItemsSource =
-                bd.Context.StatusBooks.ToList();
+            currentBook = book;
+            DataContext = currentBook;
+            refreshData();
         }
 
-        // выбираем статус
-        private void ChooseStatus(object sender, RoutedEventArgs e)
+        private void refreshData()
         {
-            SelectedBookStatus =
-                ((RadioButton)sender).DataContext as StatusBooks;
+            bookGenres = bd.Context.BookGenres.Where(bg => bg.BookId == currentBook.Id).Include("Genres").ToList();
+            var allGenres = bd.Context.Genres.ToList();
+            availableGenres = allGenres.Where(g => !bookGenres.Any(bg => bg.GenreId == g.Id)).OrderBy(g => g.Name).ToList();
+
+            genresListBox.ItemsSource = bookGenres;
+            genreComboBox.ItemsSource = availableGenres;
+            genreComboBox.SelectedIndex = availableGenres.Any() ? 0 : -1;
         }
 
-        // сохраняем книгу
-        private void SaveBookToList(object sender, RoutedEventArgs e)
+        private void addGenreButtonClick(object sender, RoutedEventArgs e)
         {
-            if (SelectedBookStatus == null)
+            if (genreComboBox.SelectedItem == null) return;
+
+            Genres selectedGenre = (Genres)genreComboBox.SelectedItem;
+
+            if (bookGenres.Any(bg => bg.GenreId == selectedGenre.Id))
             {
-                MessageBox.Show("выберите статус");
-
+                MessageBox.Show("этот жанр уже добавлен");
                 return;
             }
 
-            bool hasBook = bd.Context.ReadingLists.Any(x =>
-                x.UserId == UserData.CurrentUser.Id &&
-                x.BookId == CurrentBook.Id);
-
-            if (hasBook)
+            int newId = 1;
+            if (bd.Context.BookGenres.Any())
             {
-                MessageBox.Show("книга уже добавлена");
+                newId = bd.Context.BookGenres.Max(bg => bg.Id) + 1;
+            }
 
-                DialogResult = false;
+            var newBookGenre = new BookGenres
+            {
+                Id = newId,
+                BookId = currentBook.Id,
+                GenreId = selectedGenre.Id
+            };
 
-                Close();
+            bd.Context.BookGenres.Add(newBookGenre);
+            bd.Context.SaveChanges();
 
+            bookGenres.Add(newBookGenre);
+            refreshData();
+        }
+
+        private void deleteGenreButtonClick(object sender, RoutedEventArgs e)
+        {
+            var button = (Button)sender;
+            BookGenres bookGenre = (BookGenres)button.DataContext;
+            if (bookGenre == null) return;
+
+            bd.Context.BookGenres.Remove(bookGenre);
+            bd.Context.SaveChanges();
+
+            bookGenres.Remove(bookGenre);
+            refreshData();
+        }
+
+        private void saveButtonClick(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(coverPathTextBox.Text) ||
+                string.IsNullOrWhiteSpace(titleTextBox.Text) ||
+                string.IsNullOrWhiteSpace(descriptionTextBox.Text) ||
+                string.IsNullOrWhiteSpace(contentTextBox.Text))
+            {
+                MessageBox.Show("все поля обязательны для заполнения");
                 return;
             }
 
             try
             {
-                bd.Context.ReadingLists.Add(new ReadingLists()
-                {
-                    UserId = UserData.CurrentUser.Id,
-                    BookId = CurrentBook.Id,
-                    StatusId = SelectedBookStatus.Id,
-                    UpdatedAt = DateTime.Now
-                });
-
+                currentBook.CoverPath = coverPathTextBox.Text;
+                currentBook.Title = titleTextBox.Text;
+                currentBook.Description = descriptionTextBox.Text;
+                currentBook.Content = contentTextBox.Text;
                 bd.Context.SaveChanges();
-
-                MessageBox.Show("книга сохранена");
-
-                DialogResult = true;
-
-                Close();
+                MessageBox.Show("изменения сохранены");
+                this.Close();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                MessageBox.Show($"ошибка сохранения: {ex.Message}");
             }
         }
     }

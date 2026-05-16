@@ -1,120 +1,78 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using BookRead.Views;
 
-namespace BookRead.Pages
+namespace BookRead.Pages.Catalog
 {
-    // страница каталога
     public partial class Page4Catalog : Page
     {
-        private List<Books> _bookCollection;
+        private List<Books> allBooks;
 
         public Page4Catalog()
         {
             InitializeComponent();
-
-            LoadBooksData();
+            loadData();
         }
 
-        // загрузка данных
-        private void LoadBooksData()
+        private void loadData()
         {
-            _bookCollection = bd.Context.Books
-                .Where(x => !x.IsFrozen)
-                .ToList();
+            allBooks = bd.Context.Books.Where(b => !b.IsFrozen).ToList();
+            booksListBox.ItemsSource = allBooks;
 
-            LvBooks.ItemsSource = _bookCollection;
-
-            var genreList = bd.Context.Genres.ToList();
-
-            genreList.Insert(0, new Genres()
-            {
-                Id = 0,
-                Name = "все жанры"
-            });
-
-            CbGenre.ItemsSource = genreList;
-            CbGenre.SelectedIndex = 0;
+            var genres = bd.Context.Genres.ToList();
+            genres.Insert(0, new Genres { Id = 0, Name = "все жанры" });
+            genreComboBox.ItemsSource = genres;
+            genreComboBox.SelectedIndex = 0;
         }
 
-        private void TbSearch_TextChanged(object sender, TextChangedEventArgs e)
+        private void searchTextBoxTextChanged(object sender, TextChangedEventArgs e) => applyFilters();
+        private void sortComboBoxSelectionChanged(object sender, SelectionChangedEventArgs e) => applyFilters();
+        private void genreComboBoxSelectionChanged(object sender, SelectionChangedEventArgs e) => applyFilters();
+
+        private void applyFilters()
         {
-            UpdateBooks();
-        }
+            if (allBooks == null) return;
+            var filtered = allBooks.AsEnumerable();
 
-        private void CbSort_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            UpdateBooks();
-        }
+            string text = searchTextBox.Text.ToLower();
+            if (!string.IsNullOrWhiteSpace(text))
+                filtered = filtered.Where(b => b.Title.ToLower().Contains(text) || b.Users.DisplayName.ToLower().Contains(text));
 
-        private void CbGenre_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            UpdateBooks();
-        }
+            if (genreComboBox.SelectedItem is Genres genre && genre.Id != 0)
+                filtered = filtered.Where(b => b.BookGenres.Any(bg => bg.GenreId == genre.Id));
 
-        // обновление списка
-        private void UpdateBooks()
-        {
-            if (_bookCollection == null)
-                return;
-
-            var currentBooks = _bookCollection.AsEnumerable();
-
-            string searchText = TbSearch.Text.ToLower();
-
-            if (!string.IsNullOrWhiteSpace(searchText))
-            {
-                currentBooks = currentBooks.Where(x =>
-                    x.Title.ToLower().Contains(searchText) ||
-                    x.Users.DisplayName.ToLower().Contains(searchText));
-            }
-
-            if (CbGenre.SelectedItem is Genres selectedGenre && selectedGenre.Id != 0)
-            {
-                currentBooks = currentBooks.Where(x =>
-                    x.BookGenres.Any(g => g.GenreId == selectedGenre.Id));
-            }
-
-            switch (CbSort.SelectedIndex)
+            switch (sortComboBox.SelectedIndex)
             {
                 case 1:
-                    currentBooks = currentBooks.OrderBy(x => x.Title);
+                    filtered = filtered.OrderBy(b => b.Title);
                     break;
-
                 case 2:
-                    currentBooks = currentBooks.OrderByDescending(x =>
-                        x.Reviews.Any()
-                        ? x.Reviews.Average(r => r.Rating)
-                        : 0);
+                    filtered = filtered.OrderByDescending(b => b.Reviews.Any() ? b.Reviews.Average(r => r.Rating) : 0);
                     break;
             }
 
-            LvBooks.ItemsSource = currentBooks.ToList();
+            booksListBox.ItemsSource = filtered.ToList();
         }
 
-        // открытие книги
-        private void LvBooks_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        private void booksListBoxMouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
-            if (LvBooks.SelectedItem is Books selectedBook)
+            if (booksListBox.SelectedItem is Books selectedBook)
             {
-                var currentWindow = Application.Current.MainWindow as MainWindow;
-
-                currentWindow?.MainFrame.Navigate(new Page9BookInfo(selectedBook));
+                var mainWindow = Application.Current.MainWindow as MainWindow;
+                mainWindow?.MainFrame.Navigate(new Page9BookInfo(selectedBook));
             }
         }
 
-        // добавление книги
-        private void BtnAddBook_Click(object sender, RoutedEventArgs e)
+        private void addToListButtonClick(object sender, RoutedEventArgs e)
         {
             if (((Button)sender).DataContext is Books selectedBook)
             {
-                Window4MoveBook window = new Window4MoveBook(selectedBook);
-
+                var window = new Window4MoveBook(selectedBook);
                 window.Owner = Window.GetWindow(this);
-
                 window.ShowDialog();
             }
         }

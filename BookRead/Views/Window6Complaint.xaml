@@ -1,75 +1,58 @@
 ﻿<Window x:Class="BookRead.Views.Window6Complaint"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Window6Complaint"
-        Height="420"
-        Width="620"
-        WindowStartupLocation="CenterScreen"
-        ResizeMode="NoResize"
-        Background="#EEF1F6">
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        WindowStartupLocation="CenterOwner"
+        Title="жалоба"
+        Height="300" Width="450"
+        Background="#F4F6FC">
 
-    <Grid>
+    <Grid Margin="20">
+        <StackPanel>
+            <TextBlock Text="жалобы"
+                       FontSize="20" FontWeight="Bold"
+                       Foreground="#1E293B"
+                       FontFamily="Segoe UI"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,15"/>
 
-        <Border Width="450"
-                Padding="30"
-                Background="White"
-                CornerRadius="18"
-                VerticalAlignment="Center"
-                HorizontalAlignment="Center">
+            <TextBlock x:Name="targetInfoTextBlock"
+                       FontSize="14" FontFamily="Segoe UI"
+                       Foreground="#475569"
+                       Margin="0,0,0,5"/>
 
-            <StackPanel>
+            <TextBlock x:Name="targetNameTextBlock"
+                       FontSize="14" FontWeight="SemiBold"
+                       FontFamily="Segoe UI"
+                       Foreground="#1E293B"
+                       Margin="0,0,0,15"/>
 
-                <TextBlock Text="жалоба"
-                           FontSize="30"
-                           FontWeight="SemiBold"
-                           HorizontalAlignment="Center"
-                           Foreground="#222"
-                           Margin="0,0,0,25"/>
+            <TextBlock Text="причина жалобы"
+                       FontSize="13" FontFamily="Segoe UI"
+                       Foreground="#475569"
+                       Margin="0,0,0,5"/>
 
-                <Border Background="#F5F7FA"
-                        CornerRadius="12"
-                        Padding="15"
-                        Margin="0,0,0,20">
+            <ComboBox x:Name="reasonsComboBox"
+                      Height="32" FontSize="13"
+                      FontFamily="Segoe UI"
+                      BorderBrush="#CBD5E1" BorderThickness="1"
+                      DisplayMemberPath="Name"/>
 
-                    <StackPanel>
-
-                        <TextBlock x:Name="TbObjectType"
-                                   FontSize="14"
-                                   Foreground="#777"/>
-
-                        <TextBlock x:Name="TbObjectName"
-                                   FontSize="20"
-                                   FontWeight="SemiBold"
-                                   Foreground="#111"
-                                   Margin="0,5,0,0"/>
-                    </StackPanel>
-                </Border>
-
-                <TextBlock Text="выберите причину"
-                           FontSize="14"
-                           Foreground="#444"
-                           Margin="0,0,0,8"/>
-
-                <ComboBox x:Name="CbComplaintReason"
-                          Height="40"
-                          FontSize="14"
-                          Padding="8"
-                          Background="#FAFAFA"
-                          BorderBrush="#D7D7D7"
-                          DisplayMemberPath="Name"/>
-
-                <Button x:Name="BtnSendComplaint"
-                        Content="отправить"
-                        Height="45"
-                        Margin="0,30,0,0"
-                        FontSize="15"
-                        FontWeight="SemiBold"
-                        Foreground="White"
-                        Background="#5B7CFA"
-                        BorderThickness="0"
-                        Click="BtnSendComplaint_Click"/>
-
-            </StackPanel>
-        </Border>
+            <Button x:Name="sendComplaintButton"
+                    Content="отправить жалобу"
+                    Width="160" Height="36"
+                    Margin="0,25,0,0"
+                    HorizontalAlignment="Center"
+                    Background="#EF4444"
+                    Foreground="White"
+                    BorderThickness="1"
+                    BorderBrush="#EF4444"
+                    FontSize="14" FontWeight="SemiBold"
+                    FontFamily="Segoe UI"
+                    Cursor="Hand"
+                    Click="sendComplaintButtonClick"/>
+        </StackPanel>
     </Grid>
 </Window>

@@ -1,91 +1,117 @@
 ﻿<Page x:Class="BookRead.Pages.Auth.Page2Register"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-      mc:Ignorable="d"
-      Title="Page2Register"
-      Background="#EEF2FF">
+      mc:Ignorable="d" 
+      d:DesignHeight="500" 
+      d:DesignWidth="800"
+      Title="регистрация"
+      Background="#F4F6FC">
 
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-        <Border Width="420"
-                Padding="30"
+        <Border Grid.Row="1" Grid.Column="1"
+                Width="380"
+                Padding="30,35"
                 Background="White"
-                CornerRadius="20"
-                VerticalAlignment="Center"
-                HorizontalAlignment="Center">
+                BorderBrush="#D0D7DE"
+                BorderThickness="1">
 
             <StackPanel>
-
-                <TextBlock Text="создание аккаунта"
-                           FontSize="28"
-                           FontWeight="Bold"
-                           Foreground="#2D2D30"
+                <TextBlock Text="регистрация"
+                           FontSize="22" FontWeight="Bold"
+                           Foreground="#1E293B"
+                           FontFamily="Segoe UI"
                            HorizontalAlignment="Center"
-                           Margin="0 0 0 25"/>
+                           Margin="0,0,0,20"/>
 
                 <TextBlock Text="логин"
-                           Margin="0 0 0 5"
-                           FontSize="13"/>
-
-                <TextBox x:Name="TxtLogin"
-                         Height="38"
-                         Padding="10"
-                         Margin="0 0 0 15"/>
+                           FontSize="13" Foreground="#475569"
+                           FontFamily="Segoe UI" Margin="0,0,0,5"/>
+                <TextBox x:Name="loginTextBox"
+                         Height="36" FontSize="13"
+                         FontFamily="Segoe UI"
+                         BorderBrush="#CBD5E1" BorderThickness="1"
+                         Padding="10,0"
+                         Margin="0,0,0,15"
+                         Background="White"/>
 
                 <TextBlock Text="имя пользователя"
-                           Margin="0 0 0 5"
-                           FontSize="13"/>
-
-                <TextBox x:Name="TxtName"
-                         Height="38"
-                         Padding="10"
-                         Margin="0 0 0 15"/>
+                           FontSize="13" Foreground="#475569"
+                           FontFamily="Segoe UI" Margin="0,0,0,5"/>
+                <TextBox x:Name="displayNameTextBox"
+                         Height="36" FontSize="13"
+                         FontFamily="Segoe UI"
+                         BorderBrush="#CBD5E1" BorderThickness="1"
+                         Padding="10,0"
+                         Margin="0,0,0,15"
+                         Background="White"/>
 
                 <TextBlock Text="почта"
-                           Margin="0 0 0 5"
-                           FontSize="13"/>
-
-                <TextBox x:Name="TxtMail"
-                         Height="38"
-                         Padding="10"
-                         Margin="0 0 0 15"/>
+                           FontSize="13" Foreground="#475569"
+                           FontFamily="Segoe UI" Margin="0,0,0,5"/>
+                <TextBox x:Name="emailTextBox"
+                         Height="36" FontSize="13"
+                         FontFamily="Segoe UI"
+                         BorderBrush="#CBD5E1" BorderThickness="1"
+                         Padding="10,0"
+                         Margin="0,0,0,15"
+                         Background="White"/>
 
                 <TextBlock Text="пароль"
-                           Margin="0 0 0 5"
-                           FontSize="13"/>
-
-                <PasswordBox x:Name="TxtPass"
-                             Height="38"
-                             Padding="10"
-                             Margin="0 0 0 15"/>
+                           FontSize="13" Foreground="#475569"
+                           FontFamily="Segoe UI" Margin="0,0,0,5"/>
+                <PasswordBox x:Name="passwordBox"
+                             Height="36" FontSize="13"
+                             FontFamily="Segoe UI"
+                             BorderBrush="#CBD5E1" BorderThickness="1"
+                             Padding="10,0"
+                             Margin="0,0,0,15"
+                             Background="White"/>
 
                 <TextBlock Text="повтор пароля"
-                           Margin="0 0 0 5"
-                           FontSize="13"/>
-
-                <PasswordBox x:Name="TxtPassRepeat"
-                             Height="38"
-                             Padding="10"
-                             Margin="0 0 0 25"/>
+                           FontSize="13" Foreground="#475569"
+                           FontFamily="Segoe UI" Margin="0,0,0,5"/>
+                <PasswordBox x:Name="confirmPasswordBox"
+                             Height="36" FontSize="13"
+                             FontFamily="Segoe UI"
+                             BorderBrush="#CBD5E1" BorderThickness="1"
+                             Padding="10,0"
+                             Margin="0,0,0,25"
+                             Background="White"/>
 
                 <Button Content="зарегистрироваться"
-                        Height="42"
-                        FontSize="15"
-                        FontWeight="Bold"
-                        Background="#5865F2"
+                        Height="40"
+                        FontFamily="Segoe UI"
+                        FontSize="14" FontWeight="SemiBold"
+                        Background="#10B981"
                         Foreground="White"
-                        BorderThickness="0"
-                        Click="CreateAccount"/>
+                        BorderThickness="1"
+                        BorderBrush="#10B981"
+                        Cursor="Hand"
+                        Click="registerButtonClick"/>
 
-                <Button Content="у меня уже есть аккаунт"
-                        Height="35"
-                        Margin="0 10 0 0"
+                <Button Content="назад"
+                        Height="34"
+                        FontFamily="Segoe UI"
+                        FontSize="13"
+                        Foreground="#64748B"
                         Background="Transparent"
                         BorderThickness="0"
-                        Foreground="#5865F2"
-                        Click="OpenLoginPage"/>
+                        Cursor="Hand"
+                        Margin="0,10,0,0"
+                        Click="backButtonClick"/>
             </StackPanel>
         </Border>
     </Grid>

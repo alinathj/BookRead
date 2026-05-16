@@ -4,62 +4,54 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="Window2BookRead"
-        Height="520"
-        Width="900"
-        WindowStartupLocation="CenterScreen"
-        Background="#EEF1F8">
+        Title="чтение книги"
+        Height="500" 
+        Width="800"
+        Background="#F4F6FC">
 
-    <Grid Margin="20">
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
 
-        <Border Background="White"
-                CornerRadius="15"
+        <Grid Grid.Row="0" Margin="0,0,0,15">
+            <Button x:Name="closeButton" 
+                    Content="назад" 
+                    HorizontalAlignment="Left" 
+                    VerticalAlignment="Center" 
+                    Width="90" 
+                    Height="34"
+                    Background="#4F46E5"
+                    Foreground="White"
+                    BorderThickness="1"
+                    BorderBrush="#4F46E5"
+                    FontFamily="Segoe UI"
+                    FontSize="13"
+                    Cursor="Hand"
+                    Click="closeButtonClick"/>
+            <TextBlock Text="📖 чтение книги" 
+                       FontSize="22" 
+                       FontWeight="SemiBold" 
+                       Foreground="#1E293B"
+                       FontFamily="Segoe UI"
+                       HorizontalAlignment="Center" 
+                       VerticalAlignment="Center"/>
+        </Grid>
+
+        <Border Grid.Row="1"
+                Background="White"
+                BorderBrush="#D0D7DE"
+                BorderThickness="1"
                 Padding="20">
-
-            <Grid>
-
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-
-                <DockPanel Grid.Row="0"
-                           Margin="0 0 0 20">
-
-                    <Button x:Name="BtnCloseReader"
-                            Content="←"
-                            Width="45"
-                            Height="45"
-                            FontSize="18"
-                            FontWeight="Bold"
-                            Background="#5865F2"
-                            Foreground="White"
-                            BorderThickness="0"
-                            Click="CloseReaderWindow"/>
-
-                    <TextBlock Text="чтение книги"
-                               FontSize="24"
-                               FontWeight="Bold"
-                               Margin="20 0 0 0"
-                               VerticalAlignment="Center"
-                               Foreground="#2D2D30"/>
-                </DockPanel>
-
-                <Border Grid.Row="1"
-                        Background="#F7F8FC"
-                        CornerRadius="10">
-
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-
-                        <TextBlock Text="{Binding BookText}"
-                                   TextWrapping="Wrap"
-                                   FontSize="17"
-                                   Padding="25"
-                                   LineHeight="30"
-                                   Foreground="#3B3B3B"/>
-                    </ScrollViewer>
-                </Border>
-            </Grid>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <TextBlock Text="{Binding Content}" 
+                           TextWrapping="Wrap" 
+                           FontSize="16" 
+                           LineHeight="28" 
+                           Foreground="#334155"
+                           FontFamily="Segoe UI"/>
+            </ScrollViewer>
         </Border>
     </Grid>
 </Window>

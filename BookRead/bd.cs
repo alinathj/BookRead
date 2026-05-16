@@ -8,6 +8,6 @@ namespace BookRead
 {
     public static class bd
     {
-        public static Library223Entities Context = new Library223Entities();
+        public static Library223Entities1 Context = new Library223Entities1();
     }
 }

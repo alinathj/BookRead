@@ -13,10 +13,10 @@ namespace BookRead
     using System.Data.Entity;
     using System.Data.Entity.Infrastructure;
     
-    public partial class Library223Entities : DbContext
+    public partial class Library223Entities1 : DbContext
     {
-        public Library223Entities()
-            : base("name=Library223Entities")
+        public Library223Entities1()
+            : base("name=Library223Entities1")
         {
         }
     
@@ -37,6 +37,7 @@ namespace BookRead
         public virtual DbSet<Reviews> Reviews { get; set; }
         public virtual DbSet<Roles> Roles { get; set; }
         public virtual DbSet<StatusBooks> StatusBooks { get; set; }
+        public virtual DbSet<sysdiagrams> sysdiagrams { get; set; }
         public virtual DbSet<UnfreezeApplications> UnfreezeApplications { get; set; }
         public virtual DbSet<Users> Users { get; set; }
     }

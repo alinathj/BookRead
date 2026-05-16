@@ -4,9 +4,6 @@ using System.Windows.Controls;
 
 namespace BookRead.Pages.Auth
 {
-    /// <summary>
-    /// страница регистрации
-    /// </summary>
     public partial class Page2Register : Page
     {
         public Page2Register()
@@ -14,76 +11,60 @@ namespace BookRead.Pages.Auth
             InitializeComponent();
         }
 
-        // создаем аккаунт
-        private void CreateAccount(object sender, RoutedEventArgs e)
+        private void registerButtonClick(object sender, RoutedEventArgs e)
         {
-            string login = TxtLogin.Text.Trim();
-            string name = TxtName.Text.Trim();
-            string mail = TxtMail.Text.Trim();
-            string password = TxtPass.Password;
-            string repeatPassword = TxtPassRepeat.Password;
+            string login = loginTextBox.Text.Trim();
+            string displayName = displayNameTextBox.Text.Trim();
+            string email = emailTextBox.Text.Trim();
+            string password = passwordBox.Password;
+            string confirmPassword = confirmPasswordBox.Password;
 
-            if (string.IsNullOrWhiteSpace(login) ||
-                string.IsNullOrWhiteSpace(name) ||
-                string.IsNullOrWhiteSpace(mail) ||
-                string.IsNullOrWhiteSpace(password) ||
-                string.IsNullOrWhiteSpace(repeatPassword))
+            if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(displayName) ||
+                string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password) ||
+                string.IsNullOrWhiteSpace(confirmPassword))
             {
-                MessageBox.Show("заполните все поля");
-
+                MessageBox.Show("все поля обязательны для заполнения");
                 return;
             }
 
-            if (password != repeatPassword)
+            if (password != confirmPassword)
             {
                 MessageBox.Show("пароли не совпадают");
-
                 return;
             }
 
-            bool hasLogin = bd.Context.Users
-                .Any(x => x.Login == login);
-
-            if (hasLogin)
+            if (bd.Context.Users.Any(u => u.Login == login))
             {
-                MessageBox.Show("логин уже существует");
-
+                MessageBox.Show("пользователь с таким логином уже существует");
                 return;
             }
 
-            bool hasMail = bd.Context.Users
-                .Any(x => x.Email == mail);
-
-            if (hasMail)
+            if (bd.Context.Users.Any(u => u.Email == email))
             {
-                MessageBox.Show("почта уже используется");
-
+                MessageBox.Show("пользователь с таким email уже существует");
                 return;
             }
 
-            Users newUser = new Users()
+            var newUser = new Users
             {
                 Login = login,
                 Password = password,
-                DisplayName = name,
-                Email = mail,
+                DisplayName = displayName,
+                Email = email,
                 RoleId = 1,
                 IsFrozen = false
             };
 
             bd.Context.Users.Add(newUser);
-
             bd.Context.SaveChanges();
 
-            MessageBox.Show("аккаунт создан");
-
-            NavigationService.Navigate(new Page1Login());
+            MessageBox.Show("регистрация прошла успешно. теперь войдите");
+            NavigationService?.Navigate(new Page1Login());
         }
 
-        // открываем авторизацию
-        private void OpenLoginPage(object sender, RoutedEventArgs e)
+        private void backButtonClick(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new Page1Login());
+            NavigationService?.Navigate(new Page1Login());
         }
     }
 }
