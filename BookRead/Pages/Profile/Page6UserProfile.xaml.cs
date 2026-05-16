@@ -10,25 +10,32 @@ using BookRead.Views;
 
 namespace BookRead.Pages.Profile
 {
+    /// <summary>
+    /// страница профиля пользователя
+    /// </summary>
     public partial class Page6UserProfile : Page
     {
+        /// <summary>
+        /// конструктор страницы профиля
+        /// </summary>
         public Page6UserProfile()
         {
             InitializeComponent();
             Loaded += ProfilePage_Loaded;
         }
 
+        /// <summary>
+        /// загрузка страницы, проверка заморозки и отображение данных
+        /// </summary>
         private void ProfilePage_Loaded(object sender, RoutedEventArgs e)
         {
             var user = UserData.CurrentUser;
 
-            // показываем кнопку заявки на автора
             if (user.Roles?.RoleName == "Читатель")
                 authorRequestButton.Visibility = Visibility.Visible;
             else
                 authorRequestButton.Visibility = Visibility.Collapsed;
 
-            // проверка заморозки
             if (user.IsFrozen)
             {
                 string reason = "причина не указана";
@@ -76,10 +83,8 @@ namespace BookRead.Pages.Profile
                 return;
             }
 
-            // данные профиля
             DataContext = user;
 
-            // загрузка отзывов
             var reviews = bd.Context.Reviews
                 .Where(r => r.UserId == user.Id)
                 .Include("Books")
@@ -89,7 +94,9 @@ namespace BookRead.Pages.Profile
             reviewsListBox.ItemsSource = reviews;
         }
 
-        // смена пароля
+        /// <summary>
+        /// смена пароля пользователя
+        /// </summary>
         private void changePasswordButtonClick(object sender, RoutedEventArgs e)
         {
             var button = sender as Button;
@@ -105,7 +112,9 @@ namespace BookRead.Pages.Profile
             window.ShowDialog();
         }
 
-        // заявка на автора
+        /// <summary>
+        /// подача заявки на роль автора
+        /// </summary>
         private void authorRequestButtonClick(object sender, RoutedEventArgs e)
         {
             var user = UserData.CurrentUser;
@@ -149,7 +158,9 @@ namespace BookRead.Pages.Profile
             }
         }
 
-        // переход к книге по отзыву
+        /// <summary>
+        /// переход к книге по клику на отзыв
+        /// </summary>
         private void reviewBorderMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             var border = sender as Border;
@@ -160,7 +171,6 @@ namespace BookRead.Pages.Profile
 
             if (review == null) return;
 
-            // если отзыв заморожен
             if (review.IsFrozen)
             {
                 MessageBox.Show(
@@ -172,7 +182,6 @@ namespace BookRead.Pages.Profile
                 return;
             }
 
-            // переход к книге
             if (review.Books != null)
             {
                 var mainWindow = Application.Current.MainWindow as MainWindow;

@@ -7,18 +7,24 @@ using BookRead.Views;
 
 namespace BookRead.Pages.Admin
 {
+    /// <summary>
+    /// страница панели администратора
+    /// </summary>
     public partial class Page7Admin : Page
     {
+        /// <summary>
+        /// конструктор страницы администрирования
+        /// </summary>
         public Page7Admin()
         {
             InitializeComponent();
-
             DataContext = UserData.CurrentUser;
-
             loadData();
         }
 
-        // загрузка всех данных
+        /// <summary>
+        /// загрузка всех данных для админки
+        /// </summary>
         private void loadData()
         {
             loadComplaints();
@@ -28,7 +34,9 @@ namespace BookRead.Pages.Admin
             loadUsers();
         }
 
-        // жалобы
+        /// <summary>
+        /// загрузка списка необработанных жалоб
+        /// </summary>
         private void loadComplaints()
         {
             complaintsListBox.ItemsSource = bd.Context.Complaints
@@ -40,7 +48,9 @@ namespace BookRead.Pages.Admin
                 .ToList();
         }
 
-        // заявки на разморозку
+        /// <summary>
+        /// загрузка заявок на разморозку
+        /// </summary>
         private void loadUnfreezeRequests()
         {
             unfreezeRequestsListBox.ItemsSource = bd.Context.UnfreezeApplications
@@ -50,7 +60,9 @@ namespace BookRead.Pages.Admin
                 .ToList();
         }
 
-        // заявки на автора
+        /// <summary>
+        /// загрузка заявок на роль автора
+        /// </summary>
         private void loadAuthorRequests()
         {
             authorRequestsListBox.ItemsSource = bd.Context.AuthorApplications
@@ -59,7 +71,9 @@ namespace BookRead.Pages.Admin
                 .ToList();
         }
 
-        // замороженные объекты
+        /// <summary>
+        /// загрузка замороженных книг, пользователей и отзывов
+        /// </summary>
         private void loadFrozenObjects()
         {
             frozenBooksListBox.ItemsSource = bd.Context.Books
@@ -79,7 +93,9 @@ namespace BookRead.Pages.Admin
                 .ToList();
         }
 
-        // все пользователи
+        /// <summary>
+        /// загрузка всех пользователей
+        /// </summary>
         private void loadUsers()
         {
             allUsersListBox.ItemsSource = bd.Context.Users
@@ -87,7 +103,9 @@ namespace BookRead.Pages.Admin
                 .ToList();
         }
 
-        // принять жалобу
+        /// <summary>
+        /// принятие жалобы и заморозка объекта
+        /// </summary>
         private void acceptComplaintButtonClick(object sender, RoutedEventArgs e)
         {
             var complaint = (sender as Button)?.DataContext as Complaints;
@@ -97,7 +115,6 @@ namespace BookRead.Pages.Admin
 
             complaint.IsConfirmed = true;
 
-            // книга
             if (complaint.TargetTypeId == 1)
             {
                 var book = bd.Context.Books
@@ -107,7 +124,6 @@ namespace BookRead.Pages.Admin
                     book.IsFrozen = true;
             }
 
-            // автор
             if (complaint.TargetTypeId == 3)
             {
                 var book = bd.Context.Books
@@ -123,7 +139,6 @@ namespace BookRead.Pages.Admin
                 }
             }
 
-            // отзыв
             if (complaint.TargetTypeId == 2 && complaint.TargetId != null)
             {
                 var review = bd.Context.Reviews
@@ -139,7 +154,9 @@ namespace BookRead.Pages.Admin
             loadFrozenObjects();
         }
 
-        // отклонить жалобу
+        /// <summary>
+        /// отклонение жалобы
+        /// </summary>
         private void rejectComplaintButtonClick(object sender, RoutedEventArgs e)
         {
             var complaint = (sender as Button)?.DataContext as Complaints;
@@ -154,7 +171,9 @@ namespace BookRead.Pages.Admin
             loadComplaints();
         }
 
-        // одобрить разморозку
+        /// <summary>
+        /// одобрение заявки на разморозку
+        /// </summary>
         private void acceptUnfreezeButtonClick(object sender, RoutedEventArgs e)
         {
             var request = (sender as Button)?.DataContext as UnfreezeApplications;
@@ -164,7 +183,6 @@ namespace BookRead.Pages.Admin
 
             request.StatusId = 2;
 
-            // разморозка книги
             if (request.BookId != null)
             {
                 var book = bd.Context.Books
@@ -173,7 +191,6 @@ namespace BookRead.Pages.Admin
                 if (book != null)
                     book.IsFrozen = false;
             }
-            // разморозка пользователя
             else
             {
                 var user = bd.Context.Users
@@ -189,7 +206,9 @@ namespace BookRead.Pages.Admin
             loadFrozenObjects();
         }
 
-        // отклонить разморозку
+        /// <summary>
+        /// отклонение заявки на разморозку
+        /// </summary>
         private void rejectUnfreezeButtonClick(object sender, RoutedEventArgs e)
         {
             var request = (sender as Button)?.DataContext as UnfreezeApplications;
@@ -204,7 +223,9 @@ namespace BookRead.Pages.Admin
             loadUnfreezeRequests();
         }
 
-        // одобрить автора
+        /// <summary>
+        /// одобрение заявки на роль автора
+        /// </summary>
         private void acceptAuthorAppButtonClick(object sender, RoutedEventArgs e)
         {
             var app = (sender as Button)?.DataContext as AuthorApplications;
@@ -226,7 +247,9 @@ namespace BookRead.Pages.Admin
             loadUsers();
         }
 
-        // отклонить автора
+        /// <summary>
+        /// отклонение заявки на роль автора
+        /// </summary>
         private void rejectAuthorAppButtonClick(object sender, RoutedEventArgs e)
         {
             var app = (sender as Button)?.DataContext as AuthorApplications;
@@ -241,7 +264,9 @@ namespace BookRead.Pages.Admin
             loadAuthorRequests();
         }
 
-        // загрузка ролей в combobox
+        /// <summary>
+        /// загрузка списка ролей в combobox
+        /// </summary>
         private void roleComboBoxLoaded(object sender, RoutedEventArgs e)
         {
             var comboBox = sender as ComboBox;
@@ -262,7 +287,9 @@ namespace BookRead.Pages.Admin
                 comboBox.SelectedItem = user.Roles.RoleName;
         }
 
-        // смена роли
+        /// <summary>
+        /// изменение роли пользователя
+        /// </summary>
         private void roleComboBoxSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             var comboBox = sender as ComboBox;
@@ -298,7 +325,9 @@ namespace BookRead.Pages.Admin
             loadUsers();
         }
 
-        // смена пароля
+        /// <summary>
+        /// открытие окна смены пароля
+        /// </summary>
         private void changePasswordButtonClick(object sender, RoutedEventArgs e)
         {
             var user = (sender as Button)?.DataContext as Users;
@@ -311,7 +340,9 @@ namespace BookRead.Pages.Admin
             window.ShowDialog();
         }
 
-        // разморозить книгу
+        /// <summary>
+        /// разморозка книги напрямую
+        /// </summary>
         private void unfreezeBookButtonClick(object sender, RoutedEventArgs e)
         {
             var book = (sender as Button)?.DataContext as Books;
@@ -326,7 +357,9 @@ namespace BookRead.Pages.Admin
             loadFrozenObjects();
         }
 
-        // разморозить пользователя
+        /// <summary>
+        /// разморозка пользователя напрямую
+        /// </summary>
         private void unfreezeUserButtonClick(object sender, RoutedEventArgs e)
         {
             var user = (sender as Button)?.DataContext as Users;
@@ -341,7 +374,9 @@ namespace BookRead.Pages.Admin
             loadFrozenObjects();
         }
 
-        // разморозить отзыв
+        /// <summary>
+        /// разморозка отзыва напрямую
+        /// </summary>
         private void unfreezeReviewButtonClick(object sender, RoutedEventArgs e)
         {
             var review = (sender as Button)?.DataContext as Reviews;

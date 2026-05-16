@@ -6,13 +6,22 @@ using BookRead.Pages.Main;
 
 namespace BookRead.Pages.Auth
 {
+    /// <summary>
+    /// страница авторизации пользователя
+    /// </summary>
     public partial class Page1Login : Page
     {
+        /// <summary>
+        /// конструктор страницы входа
+        /// </summary>
         public Page1Login()
         {
             InitializeComponent();
         }
 
+        /// <summary>
+        /// вход в систему с проверкой логина и пароля
+        /// </summary>
         private void signInButtonClick(object sender, RoutedEventArgs e)
         {
             string login = loginTextBox.Text.Trim();
@@ -38,6 +47,9 @@ namespace BookRead.Pages.Auth
             mainWindow?.MainFrame.Navigate(new Page3Main());
         }
 
+        /// <summary>
+        /// переход на страницу регистрации
+        /// </summary>
         private void goToRegisterButtonClick(object sender, RoutedEventArgs e)
         {
             NavigationService?.Navigate(new Page2Register());

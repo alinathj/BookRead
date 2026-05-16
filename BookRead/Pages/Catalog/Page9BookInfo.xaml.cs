@@ -8,11 +8,17 @@ using BookRead.Views;
 
 namespace BookRead.Pages.Catalog
 {
+    /// <summary>
+    /// страница подробной информации о книге
+    /// </summary>
     public partial class Page9BookInfo : Page
     {
         private Books currentBook;
         private List<ComplaintTargetTypes> complaintTargetTypes;
 
+        /// <summary>
+        /// конструктор страницы, принимает объект книги
+        /// </summary>
         public Page9BookInfo(Books book)
         {
             InitializeComponent();
@@ -31,6 +37,9 @@ namespace BookRead.Pages.Catalog
             }
         }
 
+        /// <summary>
+        /// загрузка незамороженных отзывов к книге
+        /// </summary>
         private void loadReviews()
         {
             reviewsItemsControl.Items.Clear();
@@ -44,12 +53,18 @@ namespace BookRead.Pages.Catalog
             }
         }
 
+        /// <summary>
+        /// отображение кнопки заморозки отзыва для администратора
+        /// </summary>
         private void freezeReviewButtonLoaded(object sender, RoutedEventArgs e)
         {
             if (UserData.CurrentUser?.Roles?.RoleName == "Администратор")
                 ((Button)sender).Visibility = Visibility.Visible;
         }
 
+        /// <summary>
+        /// открытие окна чтения текста книги
+        /// </summary>
         private void readBookButtonClick(object sender, RoutedEventArgs e)
         {
             if (!string.IsNullOrEmpty(currentBook.Content))
@@ -60,6 +75,9 @@ namespace BookRead.Pages.Catalog
             }
         }
 
+        /// <summary>
+        /// добавление книги в список чтения
+        /// </summary>
         private void addToListButtonClick(object sender, RoutedEventArgs e)
         {
             var window = new Window4MoveBook(currentBook);
@@ -67,6 +85,9 @@ namespace BookRead.Pages.Catalog
             window.ShowDialog();
         }
 
+        /// <summary>
+        /// подача жалобы на книгу
+        /// </summary>
         private void complainBookButtonClick(object sender, RoutedEventArgs e)
         {
             var window = new Window6Complaint(1, currentBook.Title, currentBook.Id);
@@ -74,6 +95,9 @@ namespace BookRead.Pages.Catalog
             window.ShowDialog();
         }
 
+        /// <summary>
+        /// подача жалобы на отзыв
+        /// </summary>
         private void complainReviewButtonClick(object sender, RoutedEventArgs e)
         {
             var button = (Button)sender;
@@ -86,6 +110,9 @@ namespace BookRead.Pages.Catalog
             }
         }
 
+        /// <summary>
+        /// подача жалобы на автора
+        /// </summary>
         private void complainAuthorButtonClick(object sender, RoutedEventArgs e)
         {
             string authorName = currentBook.Users?.DisplayName ?? "автор";
@@ -94,6 +121,9 @@ namespace BookRead.Pages.Catalog
             window.ShowDialog();
         }
 
+        /// <summary>
+        /// отправка нового отзыва
+        /// </summary>
         private void submitReviewButtonClick(object sender, RoutedEventArgs e)
         {
             string text = newReviewTextBox.Text.Trim();
@@ -124,6 +154,9 @@ namespace BookRead.Pages.Catalog
             updateAverageRating();
         }
 
+        /// <summary>
+        /// обновление среднего рейтинга книги
+        /// </summary>
         private void updateAverageRating()
         {
             double avgRating = 0;
@@ -139,6 +172,9 @@ namespace BookRead.Pages.Catalog
             ratingTextBlock.Text = Math.Round(avgRating).ToString();
         }
 
+        /// <summary>
+        /// заморозка книги (только для администратора)
+        /// </summary>
         private void freezeBookButtonClick(object sender, RoutedEventArgs e)
         {
             var result = MessageBox.Show($"заморозить книгу «{currentBook.Title}»?", "подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Warning);
@@ -150,6 +186,9 @@ namespace BookRead.Pages.Catalog
             }
         }
 
+        /// <summary>
+        /// заморозка отзыва (только для администратора)
+        /// </summary>
         private void freezeReviewButtonClick(object sender, RoutedEventArgs e)
         {
             var button = (Button)sender;
@@ -174,6 +213,9 @@ namespace BookRead.Pages.Catalog
             }
         }
 
+        /// <summary>
+        /// возврат на предыдущую страницу
+        /// </summary>
         private void backButtonClick(object sender, RoutedEventArgs e)
         {
             NavigationService?.GoBack();

@@ -4,13 +4,22 @@ using System.Windows.Controls;
 
 namespace BookRead.Pages.Auth
 {
+    /// <summary>
+    /// страница регистрации нового пользователя
+    /// </summary>
     public partial class Page2Register : Page
     {
+        /// <summary>
+        /// конструктор страницы регистрации
+        /// </summary>
         public Page2Register()
         {
             InitializeComponent();
         }
 
+        /// <summary>
+        /// создание нового аккаунта и сохранение в базу данных
+        /// </summary>
         private void registerButtonClick(object sender, RoutedEventArgs e)
         {
             string login = loginTextBox.Text.Trim();
@@ -62,6 +71,9 @@ namespace BookRead.Pages.Auth
             NavigationService?.Navigate(new Page1Login());
         }
 
+        /// <summary>
+        /// возврат на страницу входа
+        /// </summary>
         private void backButtonClick(object sender, RoutedEventArgs e)
         {
             NavigationService?.Navigate(new Page1Login());

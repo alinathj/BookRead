@@ -5,23 +5,32 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using BookRead.Pages.Catalog; // важно для Page9BookInfo
+using BookRead.Pages.Catalog;
 using BookRead.Views;
 
 namespace BookRead.Pages.Lists
 {
+    /// <summary>
+    /// страница списков чтения пользователя
+    /// </summary>
     public partial class Page5ReadingBooks : Page
     {
         private List<ReadingLists> allUserBooks;
         private List<StatusBooks> statuses;
         private List<Genres> genres;
 
+        /// <summary>
+        /// конструктор страницы списков
+        /// </summary>
         public Page5ReadingBooks()
         {
             InitializeComponent();
             loadData();
         }
 
+        /// <summary>
+        /// загрузка книг пользователя, статусов и жанров из базы данных
+        /// </summary>
         private void loadData()
         {
             int userId = UserData.CurrentUser.Id;
@@ -47,6 +56,9 @@ namespace BookRead.Pages.Lists
         private void searchTextBoxTextChanged(object sender, TextChangedEventArgs e) => updateList();
         private void sortComboBoxSelectionChanged(object sender, SelectionChangedEventArgs e) => updateList();
 
+        /// <summary>
+        /// обновление списка книг с учётом фильтров и сортировки
+        /// </summary>
         private void updateList()
         {
             if (allUserBooks == null) return;
@@ -75,17 +87,23 @@ namespace BookRead.Pages.Lists
             booksListBox.ItemsSource = filtered.ToList();
         }
 
+        /// <summary>
+        /// перемещение книги в другой статус
+        /// </summary>
         private void moveButtonClick(object sender, RoutedEventArgs e)
         {
             if (((Button)sender).DataContext is ReadingLists selectedEntry)
             {
-                var window = new Window4MoveBook(selectedEntry.Books); // передаём Books
+                var window = new Window4MoveBook(selectedEntry.Books);
                 window.Owner = Window.GetWindow(this);
                 window.ShowDialog();
                 updateList();
             }
         }
 
+        /// <summary>
+        /// переход на страницу книги по двойному клику
+        /// </summary>
         private void booksListBoxMouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             if (booksListBox.SelectedItem is ReadingLists entry)

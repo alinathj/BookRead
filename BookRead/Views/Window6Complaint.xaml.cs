@@ -4,6 +4,9 @@ using System.Windows;
 
 namespace BookRead.Views
 {
+    /// <summary>
+    /// окно подачи жалобы на книгу, автора или отзыв
+    /// </summary>
     public partial class Window6Complaint : Window
     {
         private int targetTypeId;
@@ -11,6 +14,9 @@ namespace BookRead.Views
         private int bookId;
         private int? targetId;
 
+        /// <summary>
+        /// конструктор окна жалобы
+        /// </summary>
         public Window6Complaint(int targetTypeId, string targetName, int bookId, int? targetId = null)
         {
             InitializeComponent();
@@ -48,6 +54,9 @@ namespace BookRead.Views
             reasonsComboBox.SelectedIndex = 0;
         }
 
+        /// <summary>
+        /// отправка жалобы в базу данных
+        /// </summary>
         private void sendComplaintButtonClick(object sender, RoutedEventArgs e)
         {
             if (reasonsComboBox.SelectedItem == null)

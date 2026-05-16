@@ -8,16 +8,25 @@ using BookRead.Views;
 
 namespace BookRead.Pages.Catalog
 {
+    /// <summary>
+    /// страница каталога книг с поиском, фильтрацией и сортировкой
+    /// </summary>
     public partial class Page4Catalog : Page
     {
         private List<Books> allBooks;
 
+        /// <summary>
+        /// конструктор страницы каталога
+        /// </summary>
         public Page4Catalog()
         {
             InitializeComponent();
             loadData();
         }
 
+        /// <summary>
+        /// загрузка книг и жанров из базы данных
+        /// </summary>
         private void loadData()
         {
             allBooks = bd.Context.Books.Where(b => !b.IsFrozen).ToList();
@@ -33,6 +42,9 @@ namespace BookRead.Pages.Catalog
         private void sortComboBoxSelectionChanged(object sender, SelectionChangedEventArgs e) => applyFilters();
         private void genreComboBoxSelectionChanged(object sender, SelectionChangedEventArgs e) => applyFilters();
 
+        /// <summary>
+        /// применение фильтров поиска, жанра и сортировки
+        /// </summary>
         private void applyFilters()
         {
             if (allBooks == null) return;
@@ -58,6 +70,9 @@ namespace BookRead.Pages.Catalog
             booksListBox.ItemsSource = filtered.ToList();
         }
 
+        /// <summary>
+        /// переход на страницу подробной информации о книге по двойному клику
+        /// </summary>
         private void booksListBoxMouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             if (booksListBox.SelectedItem is Books selectedBook)
@@ -67,6 +82,9 @@ namespace BookRead.Pages.Catalog
             }
         }
 
+        /// <summary>
+        /// добавление книги в список чтения
+        /// </summary>
         private void addToListButtonClick(object sender, RoutedEventArgs e)
         {
             if (((Button)sender).DataContext is Books selectedBook)

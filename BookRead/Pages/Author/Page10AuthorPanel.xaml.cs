@@ -7,11 +7,17 @@ using BookRead.Views;
 
 namespace BookRead.Pages.Author
 {
+    /// <summary>
+    /// страница панели автора
+    /// </summary>
     public partial class Page10AuthorPanel : Page
     {
         private List<Books> activeBooks;
         private List<Books> frozenBooks;
 
+        /// <summary>
+        /// конструктор страницы панели автора
+        /// </summary>
         public Page10AuthorPanel()
         {
             InitializeComponent();
@@ -19,6 +25,9 @@ namespace BookRead.Pages.Author
             loadData();
         }
 
+        /// <summary>
+        /// загрузка активных и замороженных книг автора
+        /// </summary>
         private void loadData()
         {
             int currentUserId = UserData.CurrentUser.Id;
@@ -36,11 +45,17 @@ namespace BookRead.Pages.Author
             frozenBooksListBox.ItemsSource = frozenBooks;
         }
 
+        /// <summary>
+        /// переход на страницу добавления новой книги
+        /// </summary>
         private void addNewBookButtonClick(object sender, RoutedEventArgs e)
         {
             NavigationService?.Navigate(new Page8CreateBook());
         }
 
+        /// <summary>
+        /// открытие окна редактирования книги
+        /// </summary>
         private void editBookButtonClick(object sender, RoutedEventArgs e)
         {
             var button = (Button)sender;
@@ -53,6 +68,9 @@ namespace BookRead.Pages.Author
             }
         }
 
+        /// <summary>
+        /// подача заявки на разморозку замороженной книги
+        /// </summary>
         private void appealFrozenBookButtonClick(object sender, RoutedEventArgs e)
         {
             var button = (Button)sender;

@@ -6,11 +6,17 @@ using System.Windows.Controls;
 
 namespace BookRead.Pages.Author
 {
+    /// <summary>
+    /// страница добавления новой книги
+    /// </summary>
     public partial class Page8CreateBook : Page
     {
         private List<Genres> selectedGenres;
         private List<Genres> availableGenres;
 
+        /// <summary>
+        /// конструктор страницы добавления книги
+        /// </summary>
         public Page8CreateBook()
         {
             InitializeComponent();
@@ -18,6 +24,9 @@ namespace BookRead.Pages.Author
             refreshGenres();
         }
 
+        /// <summary>
+        /// обновление списков доступных и выбранных жанров
+        /// </summary>
         private void refreshGenres()
         {
             var allGenres = bd.Context.Genres.OrderBy(g => g.Name).ToList();
@@ -27,6 +36,9 @@ namespace BookRead.Pages.Author
             genresListBox.ItemsSource = selectedGenres.ToList();
         }
 
+        /// <summary>
+        /// добавление жанра к книге
+        /// </summary>
         private void addGenreButtonClick(object sender, RoutedEventArgs e)
         {
             if (genreComboBox.SelectedItem is Genres selectedGenre)
@@ -41,6 +53,9 @@ namespace BookRead.Pages.Author
             }
         }
 
+        /// <summary>
+        /// удаление жанра из списка выбранных
+        /// </summary>
         private void deleteGenreButtonClick(object sender, RoutedEventArgs e)
         {
             var button = sender as Button;
@@ -51,6 +66,9 @@ namespace BookRead.Pages.Author
             refreshGenres();
         }
 
+        /// <summary>
+        /// сохранение новой книги в базу данных
+        /// </summary>
         private void addBookButtonClick(object sender, RoutedEventArgs e)
         {
             string coverPath = coverPathTextBox.Text.Trim();
