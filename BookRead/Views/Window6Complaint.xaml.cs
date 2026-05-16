@@ -61,15 +61,15 @@ namespace BookRead.Views
         {
             if (reasonsComboBox.SelectedItem == null)
             {
-                MessageBox.Show("Выберите причину жалобы");
+                MessageBox.Show("выберите причину жалобы");
                 return;
             }
 
             var selectedReason = (ComplaintReasons)reasonsComboBox.SelectedItem;
 
             var result = MessageBox.Show(
-                $"Отправить жалобу на {targetInfoTextBlock.Text} «{targetName}»?\nПричина: {selectedReason.Name}",
-                "Подтверждение",
+                $"отправить жалобу на {targetInfoTextBlock.Text} «{targetName}»?\nпричина: {selectedReason.Name}",
+                "подтверждение",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
@@ -92,7 +92,7 @@ namespace BookRead.Views
 
                 bd.Context.SaveChanges();
 
-                MessageBox.Show("Жалоба отправлена");
+                MessageBox.Show("жалоба отправлена");
 
                 DialogResult = true;
 
@@ -100,7 +100,7 @@ namespace BookRead.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Ошибка: {ex.Message}");
+                MessageBox.Show($"ошибка: {ex.Message}");
             }
         }
     }

@@ -7,12 +7,18 @@ using System.Windows.Controls;
 
 namespace BookRead.Views
 {
+    /// <summary>
+    /// окно редактирования существующей книги
+    /// </summary>
     public partial class Window3SaveBook : Window
     {
         private Books currentBook;
         private List<BookGenres> bookGenres;
         private List<Genres> availableGenres;
 
+        /// <summary>
+        /// конструктор окна редактирования книги
+        /// </summary>
         public Window3SaveBook(Books book)
         {
             InitializeComponent();
@@ -21,6 +27,9 @@ namespace BookRead.Views
             refreshData();
         }
 
+        /// <summary>
+        /// обновление списков жанров (выбранные и доступные)
+        /// </summary>
         private void refreshData()
         {
             bookGenres = bd.Context.BookGenres.Where(bg => bg.BookId == currentBook.Id).Include("Genres").ToList();
@@ -32,6 +41,9 @@ namespace BookRead.Views
             genreComboBox.SelectedIndex = availableGenres.Any() ? 0 : -1;
         }
 
+        /// <summary>
+        /// добавление жанра к книге
+        /// </summary>
         private void addGenreButtonClick(object sender, RoutedEventArgs e)
         {
             if (genreComboBox.SelectedItem == null) return;
@@ -64,6 +76,9 @@ namespace BookRead.Views
             refreshData();
         }
 
+        /// <summary>
+        /// удаление жанра у книги
+        /// </summary>
         private void deleteGenreButtonClick(object sender, RoutedEventArgs e)
         {
             var button = (Button)sender;
@@ -77,6 +92,9 @@ namespace BookRead.Views
             refreshData();
         }
 
+        /// <summary>
+        /// сохранение изменений книги в базу данных
+        /// </summary>
         private void saveButtonClick(object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrWhiteSpace(coverPathTextBox.Text) ||

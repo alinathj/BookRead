@@ -5,11 +5,17 @@ using System.Windows.Controls;
 
 namespace BookRead.Views
 {
+    /// <summary>
+    /// окно добавления книги в список чтения с выбором статуса
+    /// </summary>
     public partial class Window4MoveBook : Window
     {
         private Books currentBook;
         private StatusBooks selectedStatus;
 
+        /// <summary>
+        /// конструктор окна добавления книги в список
+        /// </summary>
         public Window4MoveBook(Books book)
         {
             InitializeComponent();
@@ -18,11 +24,17 @@ namespace BookRead.Views
             statusListBox.ItemsSource = bd.Context.StatusBooks.ToList();
         }
 
+        /// <summary>
+        /// выбор статуса из списка
+        /// </summary>
         private void statusRadioButtonChecked(object sender, RoutedEventArgs e)
         {
             selectedStatus = ((RadioButton)sender).DataContext as StatusBooks;
         }
 
+        /// <summary>
+        /// сохранение книги в список с выбранным статусом
+        /// </summary>
         private void addToListButtonClick(object sender, RoutedEventArgs e)
         {
             if (selectedStatus == null)

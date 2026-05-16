@@ -2,16 +2,25 @@
 
 namespace BookRead.Views
 {
+    /// <summary>
+    /// окно смены пароля пользователя
+    /// </summary>
     public partial class Window7ChangePassword : Window
     {
         private Users currentUser;
 
+        /// <summary>
+        /// конструктор окна смены пароля
+        /// </summary>
         public Window7ChangePassword(Users user)
         {
             InitializeComponent();
             currentUser = user;
         }
 
+        /// <summary>
+        /// сохранение нового пароля после проверки
+        /// </summary>
         private void savePasswordButtonClick(object sender, RoutedEventArgs e)
         {
             string newPassword = newPasswordBox.Password.Trim();

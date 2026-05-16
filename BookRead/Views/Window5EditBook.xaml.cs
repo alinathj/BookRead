@@ -4,10 +4,16 @@ using System.Windows;
 
 namespace BookRead.Views
 {
+    /// <summary>
+    /// окно для изменения статуса книги в списке чтения
+    /// </summary>
     public partial class Window5EditBook : Window
     {
         private ReadingLists currentEntry;
 
+        /// <summary>
+        /// конструктор окна изменения статуса
+        /// </summary>
         public Window5EditBook(ReadingLists entry)
         {
             InitializeComponent();
@@ -19,6 +25,9 @@ namespace BookRead.Views
             statusComboBox.SelectedItem = statuses.FirstOrDefault(s => s.Id == currentEntry.StatusId);
         }
 
+        /// <summary>
+        /// перемещение книги в выбранный статус
+        /// </summary>
         private void moveButtonClick(object sender, RoutedEventArgs e)
         {
             if (statusComboBox.SelectedItem is StatusBooks newStatus)
