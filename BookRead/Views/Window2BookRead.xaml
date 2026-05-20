@@ -30,7 +30,7 @@
                     FontSize="13"
                     Cursor="Hand"
                     Click="closeButtonClick"/>
-            <TextBlock Text="📖 чтение книги" 
+            <TextBlock Text="чтение книги" 
                        FontSize="22" 
                        FontWeight="SemiBold" 
                        Foreground="#1E293B"
